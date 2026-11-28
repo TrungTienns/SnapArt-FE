@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { galleryPhotos, type GalleryPhoto } from "@/constants/gallery";
@@ -50,7 +50,7 @@ function drawPage(leaf: HTMLDivElement, progress: number, direction: Direction) 
   leaf.style.setProperty("--snap-page-flex", String(flex));
 }
 
-function BookFan() {
+const BookFan = memo(function BookFan() {
   return (
     <div className="snap-book-fan" aria-hidden="true">
       {fanPhotos.map((photo, index) => (
@@ -65,9 +65,9 @@ function BookFan() {
       ))}
     </div>
   );
-}
+});
 
-function BookPhoto({ photo }: { photo: GalleryPhoto }) {
+const BookPhoto = memo(function BookPhoto({ photo }: { photo: GalleryPhoto }) {
   return (
     <figure className="snap-book-photo">
       <div>
@@ -82,9 +82,9 @@ function BookPhoto({ photo }: { photo: GalleryPhoto }) {
       </div>
     </figure>
   );
-}
+});
 
-function BookText({ index, moving = false }: { index: number; moving?: boolean }) {
+const BookText = memo(function BookText({ index, moving = false }: { index: number; moving?: boolean }) {
   return (
     <div className="snap-book-text">
       <p className="snap-book-page-number">{folio(index)} <span>—</span> {folio(previewPhotos.length - 1)}</p>
@@ -97,18 +97,24 @@ function BookText({ index, moving = false }: { index: number; moving?: boolean }
       )}
     </div>
   );
-}
+});
 
 export function Gallery() {
   const [page, setPage] = useState(0);
   const [turn, setTurn] = useState<PageTurn | null>(null);
   const leaf = useRef<HTMLDivElement>(null);
   const dragRef = useRef<PageDrag | null>(null);
+  const dragFrame = useRef<number | null>(null);
   const lastPage = previewPhotos.length - 1;
   const rightPage = turn?.direction === 1 ? turn.to : page;
   const leftPage = turn?.direction === -1 ? turn.to : page;
   const leafFront = turn?.direction === -1 ? turn.to : page;
   const leafBack = turn?.direction === 1 ? turn.to : page;
+
+  useEffect(() => () => {
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragRef.current = null;
+  }, []);
 
   useLayoutEffect(() => {
     const sheet = leaf.current;
@@ -181,9 +187,20 @@ export function Gallery() {
     }
 
     drag.progress = Math.max(0, Math.min(turnThreshold, distance * drag.direction / drag.pageWidth));
-    if (leaf.current) drawPage(leaf.current, drag.progress, drag.direction);
+    // Pointer events can outpace the display; apply the latest pose once per frame.
+    if (dragFrame.current === null) {
+      dragFrame.current = requestAnimationFrame(() => {
+        dragFrame.current = null;
+        const current = dragRef.current;
+        if (leaf.current && current?.direction && !current.committed) {
+          drawPage(leaf.current, current.progress, current.direction);
+        }
+      });
+    }
 
     if (drag.progress >= turnThreshold) {
+      if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+      dragFrame.current = null;
       drag.committed = true;
       setTurn(current => current?.drag === drag ? { ...current, destination: 1 } : current);
     }
@@ -192,6 +209,8 @@ export function Gallery() {
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
     dragRef.current = null;
     if (drag.direction && !drag.committed) {
       setTurn(current => current?.drag === drag ? { ...current, destination: 0 } : current);

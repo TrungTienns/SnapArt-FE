@@ -65,7 +65,8 @@ export function BookingRequestForm() {
 
   useEffect(() => {
     const preview = new URLSearchParams(window.location.search).get("preview") === "1";
-    const request = preview ? Promise.resolve(previewWorkshops) : snapArtApi<WorkshopOption[]>("/workshops");
+    const controller = new AbortController();
+    const request = preview ? Promise.resolve(previewWorkshops) : snapArtApi<WorkshopOption[]>("/workshops", { signal: controller.signal });
     let active = true;
     request.then((workshops) => {
       if (active) {
@@ -75,7 +76,7 @@ export function BookingRequestForm() {
     }).catch(() => {
       if (active) setCatalogue({ status: "error" });
     });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [catalogueAttempt]);
 
   useEffect(() => {

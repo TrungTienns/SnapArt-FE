@@ -9,6 +9,7 @@ export function HeaderSnowman() {
   useEffect(() => {
     const element = container.current;
     if (!element) return;
+    const header = element.closest("header");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
     let animation: AnimationItem | undefined;
@@ -16,11 +17,11 @@ export function HeaderSnowman() {
     const syncPlayback = () => {
       if (!animation) return;
       if (motion.matches) animation.goToAndStop(0, true);
-      else if (document.hidden) animation.pause();
+      else if (document.hidden || header?.inert) animation.pause();
       else animation.play();
     };
 
-    void import("lottie-web").then(({ default: lottie }) => {
+    void import("lottie-web/build/player/lottie_light").then(({ default: lottie }) => {
       if (disposed) return;
       animation = lottie.loadAnimation({
         container: element,
@@ -35,10 +36,14 @@ export function HeaderSnowman() {
       // The logo and navigation remain usable if the decorative animation fails.
     });
 
+    // A fixed header remains inside the viewport even after it fades out.
+    const headerObserver = new MutationObserver(syncPlayback);
+    if (header) headerObserver.observe(header, { attributes: true, attributeFilter: ["inert"] });
     motion.addEventListener("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
     return () => {
       disposed = true;
+      headerObserver.disconnect();
       motion.removeEventListener("change", syncPlayback);
       document.removeEventListener("visibilitychange", syncPlayback);
       animation?.destroy();

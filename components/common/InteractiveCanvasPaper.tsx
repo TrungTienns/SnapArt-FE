@@ -57,6 +57,12 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    let rectsDirty = true;
+    let canvasInView = true;
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    const canRender = () => canvasInView && !document.hidden;
+
     const updateRects = () => {
       cachedCanvasRectRef.current = canvas.getBoundingClientRect();
       if (drawAreaRef?.current) {
@@ -64,35 +70,48 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
       } else {
         cachedDrawRectRef.current = cachedCanvasRectRef.current;
       }
+      rectsDirty = false;
     };
 
     const resizeCanvas = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x to avoid massive 4K fillrate drops
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); // Reset transform before scaling
-      ctx.scale(dpr, dpr);
+      const width = Math.floor(rect.width * dpr);
+      const height = Math.floor(rect.height * dpr);
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      // Browser chrome changes can resize the window without changing the canvas.
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       updateRects();
     };
 
     resizeCanvas();
+    const invalidateRects = () => { rectsDirty = true; };
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
     window.addEventListener("resize", resizeCanvas, { passive: true });
-    window.addEventListener("scroll", updateRects, { passive: true });
+    window.addEventListener("scroll", invalidateRects, { passive: true });
 
     // Life duration before full disappearance (3s)
     const LIFE_SPAN = drawingEnabled ? 6000 : 3000;
 
     const render = () => {
+      if (!canRender()) {
+        isLoopRunningRef.current = false;
+        animationFrameRef.current = null;
+        return;
+      }
       const now = performance.now();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.width / dpr;
-      const height = canvas.height / dpr;
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-      ctx.clearRect(0, 0, width, height);
-
-      const activeSegments: StrokeSegment[] = [];
+      let activeCount = 0;
       const segments = segmentsRef.current;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       const len = segments.length;
 
       for (let i = 0; i < len; i++) {
@@ -103,27 +122,24 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
           const progress = age / LIFE_SPAN;
           const opacity = Math.max(0, 1 - progress * progress);
 
-          ctx.save();
           ctx.beginPath();
           ctx.moveTo(seg.p0.x, seg.p0.y);
           ctx.quadraticCurveTo(seg.p1.x, seg.p1.y, seg.p2.x, seg.p2.y);
 
           ctx.strokeStyle = seg.color;
           ctx.lineWidth = seg.width;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
           ctx.globalAlpha = opacity;
           ctx.stroke();
-          ctx.restore();
 
-          activeSegments.push(seg);
+          segments[activeCount++] = seg;
         }
       }
 
-      segmentsRef.current = activeSegments;
+      segments.length = activeCount;
+      ctx.globalAlpha = 1;
 
       // STOP RAF loop when no segments are active, saving 100% idle CPU & GPU cycles
-      if (activeSegments.length > 0) {
+      if (activeCount > 0) {
         animationFrameRef.current = requestAnimationFrame(render);
       } else {
         isLoopRunningRef.current = false;
@@ -132,17 +148,39 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     };
 
     const ensureRenderLoop = () => {
-      if (!isLoopRunningRef.current) {
+      if (canRender() && !isLoopRunningRef.current) {
         isLoopRunningRef.current = true;
         animationFrameRef.current = requestAnimationFrame(render);
       }
     };
+
+    const syncVisibility = () => {
+      pointsBufferRef.current = [];
+      rectsDirty = true;
+      if (!canRender()) {
+        if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+        isLoopRunningRef.current = false;
+      } else if (segmentsRef.current.length) {
+        ensureRenderLoop();
+      }
+    };
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      canvasInView = entry.isIntersecting;
+      syncVisibility();
+    });
+    intersectionObserver.observe(canvas);
+    document.addEventListener("visibilitychange", syncVisibility);
+    // Resume fading any retained strokes after changing drawing modes.
+    if (segmentsRef.current.length) ensureRenderLoop();
 
     // Listen to global window mousemove so mouse movement over ANY element
     // triggers drawing seamlessly, using cached rects to avoid layout reflows.
     let activePointer: number | null = null;
 
     const addPoint = (e: { clientX: number; clientY: number }) => {
+      if (!canRender()) return;
+      if (rectsDirty) updateRects();
       let canvasRect = cachedCanvasRectRef.current;
       let drawRect = cachedDrawRectRef.current;
 
@@ -171,7 +209,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
 
       const pts = pointsBufferRef.current;
 
-      // Throttle points: Ignore micro-movements < 3px to keep stroke count optimal
+      // Ignore sub-pixel samples while preserving slow, continuous strokes.
       if (pts.length > 0) {
         const last = pts[pts.length - 1];
         const dx = currentPoint.x - last.x;
@@ -289,7 +327,10 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
-      window.removeEventListener("scroll", updateRects);
+      window.removeEventListener("scroll", invalidateRects);
+      document.removeEventListener("visibilitychange", syncVisibility);
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("touchstart", startTouch);
       canvas.removeEventListener("touchmove", moveTouch);

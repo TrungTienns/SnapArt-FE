@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 
 export function BookingQr({ code }: { code: string }) {
   const [image, setImage] = useState("");
@@ -11,13 +10,16 @@ export function BookingQr({ code }: { code: string }) {
     let active = true;
     const destination = new URL("/admin/bookings", window.location.origin);
     destination.searchParams.set("code", code);
-    QRCode.toDataURL(destination.href, {
-      width: 600,
-      margin: 4,
-      errorCorrectionLevel: "M",
-      color: { dark: "#411f15", light: "#ffffff" },
+    void import("qrcode").then(({ default: QRCode }) => {
+      if (!active) return;
+      return QRCode.toDataURL(destination.href, {
+        width: 600,
+        margin: 4,
+        errorCorrectionLevel: "M",
+        color: { dark: "#411f15", light: "#ffffff" },
+      });
     }).then(result => {
-      if (active) setImage(result);
+      if (active && result) setImage(result);
     }).catch(() => {
       if (active) setFailed(true);
     });
