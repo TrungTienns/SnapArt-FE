@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 export function SmoothScrollProvider({
@@ -8,9 +9,13 @@ export function SmoothScrollProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const initialVisit = useRef(true);
+
   useEffect(() => {
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    const isReload = navigation?.type === "reload";
+    const isReload = initialVisit.current && navigation?.type === "reload";
+    initialVisit.current = false;
     const previousRestoration = history.scrollRestoration;
     if (isReload) {
       history.scrollRestoration = "manual";
@@ -26,44 +31,57 @@ export function SmoothScrollProvider({
     // Ease into and out of panel transitions without rushing through the middle.
     const sectionEasing = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
+    const panelElements = pathname === "/"
+      ? Array.from(document.querySelectorAll<HTMLElement>("main > section, main > footer"))
+      : [];
+    let boundsDirty = true;
+    let bounds: { element: HTMLElement; top: number; height: number }[] = [];
+    const invalidateBounds = () => { boundsDirty = true; };
+    const panelResize = new ResizeObserver(invalidateBounds);
+    panelElements.forEach((panel) => panelResize.observe(panel));
+    window.addEventListener("resize", invalidateBounds, { passive: true });
+
     const navigatePanel = (direction: number, distance: number) => {
-      if (reducedMotion.matches || document.fullscreenElement || document.querySelector("[data-home-intro]")) return false;
-      const panels = Array.from(document.querySelectorAll<HTMLElement>("main > section, main > footer"));
+      if (pathname !== "/" || reducedMotion.matches || document.fullscreenElement || document.querySelector("[data-home-intro]")) return false;
       const y = window.scrollY;
+      if (boundsDirty) {
+        bounds = panelElements.map((element) => ({
+          element, top: element.getBoundingClientRect().top + y, height: element.offsetHeight,
+        }));
+        boundsDirty = false;
+      }
+      const panels = bounds;
       const viewport = window.innerHeight;
-      const activeIndex = panels.findIndex(panel => {
-        const top = panel.getBoundingClientRect().top + y;
-        return y >= top - 3 && y < top + panel.offsetHeight - 3;
-      });
+      const activeIndex = panels.findIndex(panel => y >= panel.top - 3 && y < panel.top + panel.height - 3);
       if (activeIndex < 0) return false;
       const active = panels[activeIndex];
-      const top = active.getBoundingClientRect().top + y;
-      const end = Math.max(top, top + active.offsetHeight - viewport);
+      const top = active.top;
+      const end = Math.max(top, top + active.height - viewport);
       let target: number | undefined;
 
-      if (active.hasAttribute("data-scroll-snap")) {
+      if (active.element.hasAttribute("data-scroll-snap")) {
         if (direction > 0) {
           if (y < end - 4) {
             if (y + distance >= end) target = end;
           } else {
             const next = panels[activeIndex + 1];
-            if (next) target = next.getBoundingClientRect().top + y;
+            if (next) target = next.top;
           }
         } else if (y > top + 4) {
           if (y - distance <= top) target = top;
         } else {
           const previous = panels[activeIndex - 1];
           if (previous) {
-            const previousTop = previous.getBoundingClientRect().top + y;
-            target = Math.max(previousTop, previousTop + previous.offsetHeight - viewport);
+            const previousTop = previous.top;
+            target = Math.max(previousTop, previousTop + previous.height - viewport);
           }
         }
       } else {
         // Catch entry into a snapping panel without constraining long galleries.
         const neighbour = panels[activeIndex + direction];
-        if (neighbour?.hasAttribute("data-scroll-snap")) {
-          const neighbourTop = neighbour.getBoundingClientRect().top + y;
-          const boundary = direction > 0 ? neighbourTop : Math.max(neighbourTop, neighbourTop + neighbour.offsetHeight - viewport);
+        if (neighbour?.element.hasAttribute("data-scroll-snap")) {
+          const neighbourTop = neighbour.top;
+          const boundary = direction > 0 ? neighbourTop : Math.max(neighbourTop, neighbourTop + neighbour.height - viewport);
           if ((direction > 0 && y + distance >= boundary) || (direction < 0 && y - distance <= boundary)) target = boundary;
         }
       }
@@ -82,13 +100,15 @@ export function SmoothScrollProvider({
     };
 
     const lenis: Lenis = new Lenis({
+      // Observe the page content, whose height changes on client-side navigation.
+      content: document.body,
       duration: 1.15,
       easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: !reducedMotion.matches,
       touchMultiplier: 1,
       anchors: { duration: 1.35, easing: sectionEasing },
       virtualScroll: ({ deltaX, deltaY, event }) => {
-        if (reducedMotion.matches || !(event instanceof WheelEvent) || event.ctrlKey || Math.abs(deltaX) > Math.abs(deltaY) || deltaY === 0) return true;
+        if (pathname !== "/" || reducedMotion.matches || !(event instanceof WheelEvent) || event.ctrlKey || Math.abs(deltaX) > Math.abs(deltaY) || deltaY === 0) return true;
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest("input, textarea, select, [contenteditable], [data-lenis-prevent]")) return true;
         const direction = Math.sign(deltaY);
@@ -115,22 +135,36 @@ export function SmoothScrollProvider({
     };
     window.addEventListener("keydown", handleKey);
 
-    let rafId: number;
+    let rafId: number | null = null;
     function raf(time: number) {
+      rafId = null;
+      if (document.hidden) return;
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     }
-
-    rafId = requestAnimationFrame(raf);
+    const syncVisibility = () => {
+      if (document.hidden) {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (rafId === null) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    syncVisibility();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      panelResize.disconnect();
+      window.removeEventListener("resize", invalidateBounds);
+      document.removeEventListener("visibilitychange", syncVisibility);
       window.removeEventListener("keydown", handleKey);
       window.removeEventListener("load", resetAfterReload);
       history.scrollRestoration = previousRestoration;
       lenis.destroy();
     };
-  }, []);
+    // Dispose of momentum and panel targets before entering another route.
+  }, [pathname]);
 
   return <>{children}</>;
 }
