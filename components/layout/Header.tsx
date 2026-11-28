@@ -22,6 +22,8 @@ export function Header() {
     let turnPoint = Math.max(0, window.scrollY);
     let hiddenOnHome = turnPoint > scrollThreshold;
     let frame: number | null = null;
+    let previousOpacity = "";
+    let previousHidden: boolean | undefined;
     const update = () => {
       frame = null;
       const focused = header.contains(document.activeElement) || !!header.querySelector("details[open]");
@@ -38,19 +40,29 @@ export function Header() {
           turnPoint = y;
         }
 
-        const hidden = hiddenOnHome && !focused && !header.querySelector("details[open]");
-        header.toggleAttribute("data-header-hidden", hidden);
-        header.inert = hidden;
+        const hidden = hiddenOnHome && !focused;
+        if (hidden !== previousHidden) {
+          header.toggleAttribute("data-header-hidden", hidden);
+          header.inert = hidden;
+          previousHidden = hidden;
+        }
         return;
       }
 
       const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.65)));
       const opacity = focused ? 1 : reducedMotion.matches ? (progress >= 1 ? 0 : 1) : 1 - progress;
       const hidden = opacity <= 0.01;
-      header.style.opacity = opacity.toFixed(3);
-      header.style.visibility = hidden ? "hidden" : "visible";
-      header.style.pointerEvents = hidden ? "none" : "auto";
-      header.inert = hidden;
+      const nextOpacity = opacity.toFixed(3);
+      if (nextOpacity !== previousOpacity) {
+        header.style.opacity = nextOpacity;
+        previousOpacity = nextOpacity;
+      }
+      if (hidden !== previousHidden) {
+        header.style.visibility = hidden ? "hidden" : "visible";
+        header.style.pointerEvents = hidden ? "none" : "auto";
+        header.inert = hidden;
+        previousHidden = hidden;
+      }
     };
     const scheduleUpdate = () => {
       if (frame === null) frame = requestAnimationFrame(update);

@@ -9,11 +9,12 @@ function subscribe(onChange: () => void) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   motion.addEventListener("change", onChange);
   document.addEventListener("visibilitychange", onChange);
-  window.addEventListener("resize", onChange);
+  const mobile = window.matchMedia("(max-width: 767px)");
+  mobile.addEventListener("change", onChange);
   return () => {
     motion.removeEventListener("change", onChange);
     document.removeEventListener("visibilitychange", onChange);
-    window.removeEventListener("resize", onChange);
+    mobile.removeEventListener("change", onChange);
   };
 }
 

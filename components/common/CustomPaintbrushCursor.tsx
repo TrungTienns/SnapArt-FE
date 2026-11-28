@@ -13,89 +13,104 @@ export function CustomPaintbrushCursor() {
   const rafIdRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // Only run on devices with a fine pointer (mouse / trackpad)
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      return;
-    }
-
+    const finePointer = window.matchMedia("(pointer: fine)");
     const cursorEl = cursorRef.current;
     const brushEl = brushIconRef.current;
     if (!cursorEl || !brushEl) return;
 
-    let isTicking = false;
+    let lastTarget: Element | null = null;
+    let pendingTarget: Element | null = null;
+    let needsHitTest = false;
+    let storyCursor = false;
 
     const render = () => {
-      posRef.current.x = targetPosRef.current.x;
-      posRef.current.y = targetPosRef.current.y;
+      rafIdRef.current = null;
+      if (document.hidden || !finePointer.matches || !isVisibleRef.current) return;
 
-      cursorEl.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0)`;
-      const underPointer = document.elementFromPoint(posRef.current.x, posRef.current.y);
-      cursorEl.classList.toggle("is-story-cursor", Boolean(underPointer?.closest("#story-reel")));
-
-      isTicking = false;
+      const { x, y } = targetPosRef.current;
+      // Read the hit target before writing transforms; only scrolling needs a hit test.
+      const target = needsHitTest ? document.elementFromPoint(x, y) : pendingTarget;
+      needsHitTest = false;
+      const nextStoryCursor = Boolean(target?.closest("#story-reel"));
+      const targetChanged = target !== lastTarget;
+      const isClickable = targetChanged
+        ? Boolean(target?.closest("a, button, [role='button'], input, [tabindex]"))
+        : isHoveringRef.current;
+      lastTarget = target;
+      posRef.current.x = x;
+      posRef.current.y = y;
+      cursorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (nextStoryCursor !== storyCursor) {
+        storyCursor = nextStoryCursor;
+        cursorEl.classList.toggle("is-story-cursor", storyCursor);
+      }
+      if (isClickable !== isHoveringRef.current) {
+        isHoveringRef.current = isClickable;
+        brushEl.style.transform = isClickable
+          ? "scale(1.25) rotate(12deg)"
+          : "scale(1) rotate(0deg)";
+      }
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      targetPosRef.current.x = e.clientX;
-      targetPosRef.current.y = e.clientY;
+    const scheduleRender = () => {
+      if (rafIdRef.current === null && finePointer.matches && !document.hidden && isVisibleRef.current) {
+        rafIdRef.current = requestAnimationFrame(render);
+      }
+    };
 
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!finePointer.matches || document.hidden) return;
+      targetPosRef.current.x = event.clientX;
+      targetPosRef.current.y = event.clientY;
+      pendingTarget = event.target instanceof Element ? event.target : null;
+      needsHitTest = false;
       if (!isVisibleRef.current) {
         isVisibleRef.current = true;
         cursorEl.style.opacity = "1";
       }
-
-      if (!isTicking) {
-        isTicking = true;
-        rafIdRef.current = requestAnimationFrame(render);
-      }
-
-      // Check clickable targets without traversing on every single move if target hasn't changed
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const isClickable = Boolean(
-          target.closest("a, button, [role='button'], input, [tabindex]")
-        );
-
-        if (isClickable !== isHoveringRef.current) {
-          isHoveringRef.current = isClickable;
-          if (isClickable) {
-            brushEl.style.transform = "scale(1.25) rotate(12deg)";
-          } else {
-            brushEl.style.transform = "scale(1) rotate(0deg)";
-          }
-        }
-      }
+      scheduleRender();
     };
 
     const handleMouseLeave = () => {
       isVisibleRef.current = false;
       cursorEl.style.opacity = "0";
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
     };
 
     const handleMouseEnter = () => {
+      if (!finePointer.matches || document.hidden) return;
       isVisibleRef.current = true;
       cursorEl.style.opacity = "1";
+      needsHitTest = true;
+      scheduleRender();
+    };
+
+    const handleScroll = () => {
+      needsHitTest = true;
+      scheduleRender();
+    };
+    const handleAvailability = () => {
+      if (document.hidden || !finePointer.matches) handleMouseLeave();
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    const handleScroll = () => {
-      if (!isTicking) {
-        isTicking = true;
-        rafIdRef.current = requestAnimationFrame(render);
-      }
-    };
     window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave, { passive: true });
     document.addEventListener("mouseenter", handleMouseEnter, { passive: true });
+    document.addEventListener("visibilitychange", handleAvailability);
+    finePointer.addEventListener("change", handleAvailability);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mouseenter", handleMouseEnter);
-      if (rafIdRef.current) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
+      document.removeEventListener("visibilitychange", handleAvailability);
+      finePointer.removeEventListener("change", handleAvailability);
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+      isVisibleRef.current = false;
     };
   }, []);
 
@@ -119,7 +134,7 @@ export function CustomPaintbrushCursor() {
           alt="Paintbrush Cursor"
           width={44}
           height={44}
-          priority
+          loading="eager"
           className="w-11 h-11 drop-shadow-md select-none pointer-events-none"
         />
       </div>

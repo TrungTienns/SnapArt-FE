@@ -11,6 +11,12 @@ interface StoryReelProps {
   isDemo?: boolean;
 }
 
+function loadFilm(video: HTMLVideoElement, src: string) {
+  if (video.getAttribute("src") === src) return;
+  video.src = src;
+  video.load();
+}
+
 export function StoryReel({
   src = "/assets/videos/snapart-studio-demo-4k.mp4",
   poster = "/assets/videos/snapart-studio-demo-poster.jpg",
@@ -31,8 +37,16 @@ export function StoryReel({
     const video = videoRef.current;
     if (!section || !video) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Warm the film near the viewport instead of requesting the 4K asset on arrival.
+    const preloadObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loadFilm(video, src);
+      preloadObserver.disconnect();
+    }, { rootMargin: "600px 0px" });
+    preloadObserver.observe(section);
     const playIfAllowed = () => {
       if (!inViewRef.current || userPausedRef.current || reducedMotion.matches || document.hidden) return;
+      loadFilm(video, src);
       void video.play().catch(() => {});
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -51,6 +65,7 @@ export function StoryReel({
     reducedMotion.addEventListener("change", syncPlayback);
     return () => {
       observer.disconnect();
+      preloadObserver.disconnect();
       document.removeEventListener("visibilitychange", syncPlayback);
       reducedMotion.removeEventListener("change", syncPlayback);
       video.pause();
@@ -65,6 +80,7 @@ export function StoryReel({
       video.pause();
     } else {
       userPausedRef.current = false;
+      loadFilm(video, src);
       try { await video.play(); } catch { /* Keep the poster when playback is unavailable. */ }
     }
   };
@@ -77,7 +93,6 @@ export function StoryReel({
           id="snapart-story-film"
           ref={videoRef}
           className={`sr-video${isReady && !hasError ? " is-ready" : ""}`}
-          src={src}
           poster={poster}
           aria-label={isDemo ? t.demoTitle : t.filmTitle}
           playsInline loop muted preload="metadata" width={3840} height={2160}
