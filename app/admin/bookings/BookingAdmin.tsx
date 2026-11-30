@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { snapArtApi, SnapArtApiError } from "@/lib/snapart-api";
+import { BookingQr } from "@/components/workshops/BookingQr";
 
 type Status = "pending" | "contacted" | "confirmed" | "cancelled";
 
@@ -11,6 +12,9 @@ interface Booking {
   workshop: string;
   contactName: string;
   contactPhone: string;
+  contactEmail: string | null;
+  ticketCode: string | null;
+  checkedInAt: string | null;
   preferredDate: string;
   seatCount: number;
   notes: string | null;
@@ -166,7 +170,23 @@ export function BookingAdmin() {
                 <p>{booking.contactName} · <a className="underline" href={`tel:${booking.contactPhone}`}>{booking.contactPhone}</a></p>
                 {booking.notes && <p className="my-2 wrap-break-word whitespace-pre-wrap">{booking.notes}</p>}
                 {booking.confirmedStartAt && <p>Agreed start {studioTime.format(new Date(booking.confirmedStartAt))} (Vietnam time)</p>}
-                {booking.status !== "cancelled" && (
+                {booking.contactEmail && <p>Ticket email: {booking.contactEmail}</p>}
+                {booking.checkedInAt && <p role="status">Checked in {studioTime.format(new Date(booking.checkedInAt))} (Vietnam time)</p>}
+                {booking.ticketCode && booking.status === "confirmed" && !booking.checkedInAt && (
+                  <>
+                    <details><summary>View group ticket</summary><BookingQr code={booking.ticketCode} /></details>
+                    <button className={actionClass} disabled={busy} onClick={() => void perform(async () => {
+                      try {
+                        await snapArtApi(`/admin/tickets/${booking.ticketCode}/check-in`, { method: "POST", body: "{}" });
+                      } catch (cause) {
+                        if (cause instanceof SnapArtApiError && cause.status === 409) await loadBookings(code);
+                        throw cause;
+                      }
+                      await loadBookings(code);
+                    })}>Check in group · {booking.seatCount} guests</button>
+                  </>
+                )}
+                {booking.status !== "cancelled" && !booking.checkedInAt && (
                   <div className="mt-4 flex flex-wrap items-end gap-3">
                     {booking.status === "pending" && <button className={actionClass} disabled={busy} onClick={() => updateStatus(booking, "contacted")}>Mark contacted</button>}
                     {booking.status !== "confirmed" && (

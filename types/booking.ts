@@ -18,5 +18,6 @@ export interface BookingRequestInput {
   seatCount: number;
   contactName: string;
   contactPhone: string;
+  contactEmail: string;
   notes?: string;
 }

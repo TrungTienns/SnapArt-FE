@@ -38,7 +38,7 @@ export function BookingQr({ code }: { code: string }) {
       ) : (
         <p role="status">{failed ? "QR unavailable. Keep your booking reference for the studio." : "Preparing your QR…"}</p>
       )}
-      <figcaption>Show this QR at the studio to look up your booking. Your visit is pending confirmation.</figcaption>
+      <figcaption>Present this ticket at the studio for one group check-in.</figcaption>
     </figure>
   );
 }
