@@ -50,5 +50,11 @@ export function HeaderSnowman() {
     };
   }, []);
 
-  return <span ref={container} className="header-snowman" aria-hidden="true" />;
+  return (
+    <span
+      ref={container}
+      className="header-snowman inline-block w-[54px] h-[54px] shrink-0 pointer-events-none max-w-[54px] max-h-[54px] overflow-hidden"
+      aria-hidden="true"
+    />
+  );
 }
