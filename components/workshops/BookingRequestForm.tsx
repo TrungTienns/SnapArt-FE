@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { BookingQr } from "./BookingQr";
+import { bookingAttempt } from "@/lib/booking-attempt";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { WorkshopDateField, parseWorkshopDate } from "./WorkshopDateField";
 import { galleryPhotos } from "@/constants/gallery";
@@ -12,6 +12,7 @@ interface WorkshopOption {
   id: string;
   title: string;
   description: string;
+  maxGroupSize: number;
 }
 
 type Catalogue =
@@ -19,9 +20,9 @@ type Catalogue =
   | { status: "ready"; workshops: WorkshopOption[] };
 
 const previewWorkshops: WorkshopOption[] = [
-  { id: "acrylic", title: "Acrylic on canvas", description: "Layer bold colour, one brushstroke at a time." },
-  { id: "watercolor", title: "Watercolour on paper", description: "Let pigment and water find their own edges." },
-  { id: "pottery", title: "Paint on pottery", description: "Turn an everyday piece into something of your own." },
+  { id: "acrylic", title: "Acrylic on canvas", description: "Layer bold colour, one brushstroke at a time.", maxGroupSize: 7 },
+  { id: "watercolor", title: "Watercolour on paper", description: "Let pigment and water find their own edges.", maxGroupSize: 7 },
+  { id: "pottery", title: "Paint on pottery", description: "Turn an everyday piece into something of your own.", maxGroupSize: 7 },
 ];
 
 const artworkIds: Record<string, string> = {
@@ -32,8 +33,7 @@ const artworkIds: Record<string, string> = {
 
 const steps = ["Workshop", "Your visit", "Review"];
 
-const maxGroupSize = 4_294_967_295;
-const emptyDetails = { preferredDate: "", seatCount: "1", contactName: "", contactPhone: "", notes: "" };
+const emptyDetails = { preferredDate: "", seatCount: "1", contactName: "", contactPhone: "", contactEmail: "", notes: "" };
 
 type FieldErrors = Partial<Record<keyof typeof emptyDetails, string>>;
 
@@ -57,7 +57,7 @@ export function BookingRequestForm() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const pending = useRef(false);
-  const previous = useRef<{ body: string; key: string } | null>(null);
+  const previous = useRef<Awaited<ReturnType<typeof bookingAttempt>> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const turn = useRef<Animation | null>(null);
@@ -98,6 +98,7 @@ export function BookingRequestForm() {
   const selected = workshops.find(({ id }) => id === selectedId) ?? workshops[0];
   const photo = galleryPhotos.find(({ id }) => id === artworkIds[selected?.id ?? ""]) ?? galleryPhotos[0];
 
+  const maxGroupSize = selected?.maxGroupSize ?? 7;
   const groupSize = Number(details.seatCount);
   const preferredDate = parseWorkshopDate(details.preferredDate);
 
@@ -183,9 +184,10 @@ export function BookingRequestForm() {
       const errors: FieldErrors = {};
       if (dateError) errors.preferredDate = dateError;
       if (!Number.isInteger(groupSize) || groupSize < 1 || groupSize > maxGroupSize) {
-        errors.seatCount = "Enter a valid group size of at least one guest.";
+        errors.seatCount = `Choose between 1 and ${maxGroupSize} guests for this request.`;
       }
       if (!details.contactName.trim()) errors.contactName = "Enter your name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.contactEmail.trim())) errors.contactEmail = "Enter an email address for your ticket.";
       if (!/^\+?(?:[ ()-]*[0-9]){8,15}[ ()-]*$/.test(details.contactPhone.trim())) {
         errors.contactPhone = "Enter a phone number with 8 to 15 digits.";
       }
@@ -217,6 +219,7 @@ export function BookingRequestForm() {
       seatCount: Number(details.seatCount),
       contactName: details.contactName.trim(),
       contactPhone: details.contactPhone.trim(),
+      contactEmail: details.contactEmail.trim(),
       notes: details.notes.trim() || undefined,
     };
     pending.current = true;
@@ -224,13 +227,14 @@ export function BookingRequestForm() {
     setError("");
     try {
       const body = JSON.stringify(request);
-      const key = previous.current?.body === body ? previous.current.key : crypto.randomUUID();
-      previous.current = { body, key };
+      const attempt = previous.current?.body === body ? previous.current : await bookingAttempt(body);
+      previous.current = attempt;
       const { code } = await snapArtApi<{ code: string }>("/booking-requests", {
         method: "POST",
-        headers: { "Idempotency-Key": key },
+        headers: { "Idempotency-Key": attempt.key },
         body,
       });
+      attempt.clear();
       previous.current = null;
       moveFocus.current = true;
       setReceipt({ code });
@@ -278,7 +282,7 @@ export function BookingRequestForm() {
               {receipt.code ? (
                 <>
                   <p>Keep this reference. We’ll call to confirm the date and time of your workshop.</p>
-                  <BookingQr key={receipt.code} code={receipt.code} />
+                  <p>Once confirmed, your group’s QR ticket will be sent to {details.contactEmail.trim()}.</p>
                   <p className="workshop-reference"><span>Booking reference</span><strong>{receipt.code}</strong></p>
                 </>
               ) : <p>You’ve reached the end of the booking preview.</p>}
@@ -345,7 +349,7 @@ export function BookingRequestForm() {
                       onChange={(value) => updateDetail("preferredDate", value)}
                     />
                     <div className="workshop-group">
-                      <label htmlFor="workshop-seat-count">Group size</label>
+                      <label htmlFor="workshop-seat-count">Group size (1–{maxGroupSize})</label>
                       <div className="workshop-guest-control">
                         <button type="button" aria-label="Remove one guest" disabled={groupSize <= 1}
                           onClick={() => updateDetail("seatCount", String(Math.max(1, Math.trunc(groupSize) - 1)))}>−</button>
@@ -375,6 +379,14 @@ export function BookingRequestForm() {
                         value={details.contactPhone} onChange={(event) => updateDetail("contactPhone", event.target.value)} />
                       {fieldErrors.contactPhone && <span className="workshop-field-error" id="workshop-phone-error">{fieldErrors.contactPhone}</span>}
                     </label>
+                    <label>
+                      Email for your ticket
+                      <input name="contactEmail" type="email" autoComplete="email" required maxLength={254}
+                        aria-invalid={Boolean(fieldErrors.contactEmail)}
+                        aria-describedby={fieldErrors.contactEmail ? "workshop-email-error" : undefined}
+                        value={details.contactEmail} onChange={(event) => updateDetail("contactEmail", event.target.value)} />
+                      {fieldErrors.contactEmail && <span className="workshop-field-error" id="workshop-email-error">{fieldErrors.contactEmail}</span>}
+                    </label>
                     <label className="workshop-notes">
                       Notes for the studio <span>(optional)</span>
                       <textarea name="notes" rows={2} maxLength={500} placeholder="E.g. We’re all first-time painters."
@@ -391,6 +403,7 @@ export function BookingRequestForm() {
                       <div><dt>Preferred date</dt><dd>{preferredDate && formatDate(preferredDate)}</dd></div>
                       <div><dt>Group size</dt><dd>{details.seatCount}</dd></div>
                       <div><dt>Name</dt><dd>{details.contactName.trim()}</dd></div>
+                      <div><dt>Ticket email</dt><dd>{details.contactEmail.trim()}</dd></div>
                       <div><dt>Phone number</dt><dd>{details.contactPhone.trim()}</dd></div>
                       {details.notes.trim() && <div><dt>Notes</dt><dd>{details.notes.trim()}</dd></div>}
                     </dl>

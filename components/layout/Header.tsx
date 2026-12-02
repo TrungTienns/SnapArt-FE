@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useHeaderMessages } from "@/locales/use-header-messages";
 import { HeaderSnowman } from "@/components/common/HeaderSnowman";
 import { useEffect, useRef } from "react";
@@ -113,7 +113,7 @@ export function Header() {
       {/* Center: Social Handle */}
       <div className="site-header-social hidden lg:flex items-center">
         <a
-          href="https://instagram.com"
+          href="https://www.instagram.com/snapart.studio/"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs font-bold tracking-widest uppercase hover:underline"
@@ -124,14 +124,6 @@ export function Header() {
 
       {/* Right: Search, Navigation, Custom Action */}
       <div className="site-header-desktop flex items-center gap-6 md:gap-8">
-        <button
-          type="button"
-          aria-label="Search workshops or custom art"
-          className="hover:scale-110 transition-transform p-1 cursor-pointer"
-        >
-          <Search className="w-5 h-5 text-[#411f15]" strokeWidth={2.2} />
-        </button>
-
         <nav className="flex items-center gap-5 md:gap-7 text-xs md:text-sm font-extrabold tracking-wider uppercase">
           <Link href="/workshops" className="hover:opacity-70 transition-opacity">
             {t.nav.workshops}
