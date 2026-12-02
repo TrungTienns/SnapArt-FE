@@ -27,8 +27,8 @@ export const en = {
     finish: "Keep exploring",
   },
   hero: {
-    badgeAbout: "ABOUT US",
-    badgeCustomArt: "CUSTOM ART",
+    badgeAbout: "About us",
+    badgeStoryReels: "Story Reels",
     badgeWorkshops: "WORKSHOPS",
     titlePrefix: "A",
     titleBrand: "SnapArt",

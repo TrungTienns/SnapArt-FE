@@ -113,16 +113,16 @@ export function HeroBanner() {
       <div className="relative z-10 w-full flex-1 flex flex-col justify-between pointer-events-none mt-4">
         {/* Badge 1: Top-Left "ABOUT US" */}
         <div className="pt-2 pl-4 md:pl-16 animate-sun-badge-left pointer-events-auto">
-          <Link href="#about-us" className="inline-block">
+          <Link href="#about-us" aria-label={en.hero.badgeAbout} className="inline-block">
             <SunBadge text={en.hero.badgeAbout} spinDirection="normal" />
           </Link>
         </div>
 
-        {/* Badge 2: Mid-Right "CUSTOM ART" */}
+        {/* Badge 2: Mid-Right "STORY REELS" */}
         <div className="flex justify-end pr-8 md:pr-24 -mt-6 animate-sun-badge-right pointer-events-auto">
-          <Link href="/custom-art" className="inline-block">
-            <SunBadge text={en.hero.badgeCustomArt} spinDirection="reverse" />
-          </Link>
+          <a href="#story-reel" aria-label={en.hero.badgeStoryReels} className="inline-block">
+            <SunBadge text={en.hero.badgeStoryReels} spinDirection="reverse" />
+          </a>
         </div>
       </div>
 

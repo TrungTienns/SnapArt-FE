@@ -36,26 +36,31 @@ export function SunBadge({ text, className = "", spinDirection = "normal" }: Sun
         </svg>
       </div>
 
-      {/* Rotating Circular Text Ribbon */}
       <svg
+        aria-hidden="true"
         viewBox="0 0 160 160"
-        className={`absolute inset-0 w-full h-full pointer-events-none motion-reduce:animate-none ${
-          spinDirection === "reverse" ? "animate-[spin_18s_linear_infinite_reverse]" : "animate-[spin_18s_linear_infinite]"
+        className={`absolute inset-0 w-full h-full pointer-events-none motion-reduce:animate-none group-hover:[animation-play-state:paused] ${
+          spinDirection === "reverse" ? "animate-[spin_36s_linear_infinite_reverse]" : "animate-[spin_36s_linear_infinite]"
         }`}
       >
         <defs>
           <path
             id={textPathId}
-            d="M 80, 80 m -62, 0 a 62,62 0 1,1 124,0 a 62,62 0 1,1 -124,0"
+            d="M15 85 C11 52 38 22 72 20 S136 38 145 74"
           />
         </defs>
         <text
-          className="text-[13px] font-black uppercase tracking-[0.28em] fill-[#411f15]"
+          className="font-pencil fill-[#411f15]" fontSize="23" letterSpacing="0.6"
         >
           <textPath href={`#${textPathId}`} startOffset="50%" textAnchor="middle">
-            {text} • {text} •
+            {text}
           </textPath>
         </text>
+        <g fill="none" stroke="#a23d64" strokeLinecap="round">
+          <path d="M143 85 C142 116 121 142 94 145 C81 147 70 147 63 144" strokeWidth="1.7" />
+          <path d="M116 138 Q105 145 89 148 M18 91 Q17 108 29 121" strokeWidth="1" />
+          <path d="M67 140 L60 144 L66 149" strokeWidth="1.8" />
+        </g>
       </svg>
     </div>
   );
