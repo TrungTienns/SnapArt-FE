@@ -15,26 +15,24 @@ export function SunBadge({ text, className = "", spinDirection = "normal" }: Sun
         <svg
           aria-hidden="true"
           viewBox="0 0 120 120"
-          className="size-[72%] overflow-visible drop-shadow-[2px_3px_0_#e69bb4] motion-safe:transition-transform motion-safe:group-hover:scale-105"
-          fill="#fff5dc" stroke="#512d27" strokeWidth="2.35" strokeLinejoin="round"
+          className="size-[72%] overflow-visible motion-safe:transition-transform motion-safe:group-hover:scale-105"
+          fill="#fae9ce" stroke="#35241e" strokeWidth="2.6" strokeLinejoin="round"
           style={{ rotate: spinDirection === "reverse" ? "19deg" : "-7deg" }}
         >
-          <path d="M54 52 C44 37 36 8 47 5 C57 1 62 27 61 49 Z" />
-          <path d="M60 50 C58 27 66 1 77 6 C88 12 73 40 67 52 Z" />
-          <path d="M66 52 C77 30 98 12 104 22 C111 33 85 51 69 57 Z" />
-          <path d="M69 56 C91 43 116 36 117 49 C120 61 88 65 70 63 Z" />
-          <path d="M70 63 C94 62 119 71 111 83 C104 93 79 77 66 69 Z" />
-          <path d="M66 69 C85 79 102 103 92 109 C82 115 66 87 61 71 Z" />
-          <path d="M61 71 C73 96 72 116 62 117 C49 117 54 88 55 70 Z" />
-          <path d="M55 69 C51 88 36 116 25 108 C16 101 38 77 49 66 Z" />
-          <path d="M49 66 C32 82 9 92 5 81 C1 69 30 61 48 60 Z" />
-          <path d="M48 60 C27 63 1 52 4 42 C8 30 34 43 50 54 Z" />
-          <path d="M51 55 C29 43 12 23 20 15 C30 6 50 32 56 51 Z" />
-          <path fill="none" stroke="#c28d73" strokeWidth="1.4" strokeLinecap="round"
-            d="M51 17q0 9 4 20 M93 29l-13 14 M98 77l-16-6 M60 102l-1-15 M19 75l14-6 M28 24l10 13" />
-          <path fill="#efb238" d="M43 56 C45 45 56 41 66 45 C78 48 81 60 75 69 C69 79 54 80 46 71 C42 67 40 62 43 56Z" />
-          <path fill="none" stroke="#915222" strokeWidth="2.2" strokeLinecap="round"
-            d="M50 55l2-2 M59 51l1-1 M57 62l2-2 M68 56l1 1 M48 63l1 2 M65 68l2-1 M55 71l1-1" />
+          {/* Broad side petals and folded tips give the bloom an oblique silhouette. */}
+          <path d="M56 59 C46 44 28 21 31 12 Q32 6 38 9 C48 14 56 39 59 55 Z" />
+          <path d="M58 56 C55 37 55 12 63 5 Q69 1 72 8 C76 20 66 45 62 56 Z" />
+          <path d="M62 57 C76 34 94 17 104 20 Q111 24 103 34 C93 44 76 53 65 60 Z" />
+          <path d="M64 60 C84 53 99 53 104 59 Q109 67 100 68 C88 69 74 65 64 64 Z" />
+          <path d="M62 64 C81 65 104 77 107 88 Q108 95 99 93 C85 91 69 76 60 68 Z" />
+          <path d="M58 66 C70 85 75 106 69 112 Q62 118 57 105 C53 94 54 77 54 68 Z" />
+          <path d="M53 66 C48 85 36 108 26 107 Q19 106 23 94 C28 80 42 69 50 63 Z" />
+          <path d="M51 61 C38 68 15 74 9 66 Q4 58 17 55 C29 51 43 55 52 57 Z" />
+          <path d="M52 58 C33 54 10 41 12 31 Q14 24 23 27 C35 31 47 46 55 55 Z" />
+          {/* Taper the ink at the three bends where the brush changes direction. */}
+          <path fill="#35241e" stroke="none"
+            d="M103 34Q96 44 77 51Q94 42 103 31Z M23 94Q27 79 44 68Q29 82 23 99Z M36 10Q46 14 52 38Q45 19 36 10Z" />
+          <path fill="#e9a32e" d="M49 55 Q53 49 60 51 C67 51 69 59 65 65 Q60 72 52 68 C47 66 46 60 49 55Z" />
         </svg>
       </div>
 
