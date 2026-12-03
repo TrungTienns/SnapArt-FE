@@ -1,5 +1,6 @@
 "use client";
 
+import { DaisyIcon } from "@/components/common/DaisyIcon";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -142,32 +143,13 @@ export function Header() {
           </Link>
         </nav>
 
-        {/* Artistic Flower Icon (Symbolizes paint palette & creative bloom) */}
         <Link
           href="/workshops"
           title="Explore Workshops"
           aria-label="Explore Workshops"
           className="hover:rotate-90 transition-transform duration-700 ease-in-out cursor-pointer"
         >
-          <svg
-            className="w-8 h-8 text-[#411f15]"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M16 8C16 4 14 2 12 3C10 4 12 8 16 8Z" />
-            <path d="M16 8C16 4 18 2 20 3C22 4 20 8 16 8Z" />
-            <path d="M16 24C16 28 14 30 12 29C10 28 12 24 16 24Z" />
-            <path d="M16 24C16 28 18 30 20 29C22 28 20 24 16 24Z" />
-            <path d="M8 16C4 16 2 14 3 12C4 10 8 12 8 16Z" />
-            <path d="M8 16C4 16 2 18 3 20C4 22 8 20 8 16Z" />
-            <path d="M24 16C28 16 30 14 29 12C28 10 24 12 24 16Z" />
-            <path d="M24 16C28 16 28 18 29 20C28 22 24 20 24 16Z" />
-            <circle cx="16" cy="16" r="2.5" fill="#411f15" />
-          </svg>
+          <DaisyIcon className="size-8" />
         </Link>
       </div>
       <details className="site-mobile-menu" key={pathname} onKeyDown={event => {
