@@ -11,14 +11,18 @@ interface StoryReelProps {
   isDemo?: boolean;
 }
 
-function loadFilm(video: HTMLVideoElement, src: string) {
+function loadFilm(video: HTMLVideoElement, requestedSrc?: string) {
+  // Keep the selected rendition if the phone rotates during playback.
+  const src = requestedSrc ?? video.getAttribute("src") ?? (window.matchMedia("(max-width: 900px)").matches
+    ? "/assets/videos/snapart-studio-demo-720p.mp4"
+    : "/assets/videos/snapart-studio-demo-4k.mp4");
   if (video.getAttribute("src") === src) return;
   video.src = src;
   video.load();
 }
 
 export function StoryReel({
-  src = "/assets/videos/snapart-studio-demo-4k.mp4",
+  src,
   poster = "/assets/videos/snapart-studio-demo-poster.jpg",
   captionsSrc,
   isDemo = true,
@@ -39,7 +43,7 @@ export function StoryReel({
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Warm the film near the viewport instead of requesting the 4K asset on arrival.
     const preloadObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (!entry.isIntersecting || reducedMotion.matches || document.hidden) return;
       loadFilm(video, src);
       preloadObserver.disconnect();
     }, { rootMargin: "600px 0px" });

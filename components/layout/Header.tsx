@@ -95,10 +95,11 @@ export function Header() {
       <div className="flex items-center gap-6">
         <Link href="/" className="group flex items-center">
           <Image
-            src="/assets/logos/logo.svg"
+            src="/assets/logos/logo-header.webp"
+            unoptimized
             alt="SnapArt Logo"
-            width={120}
-            height={120}
+            width={220}
+            height={213}
             priority
             className="h-11 md:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
           />
