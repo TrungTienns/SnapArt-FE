@@ -4,15 +4,28 @@ import { DaisyIcon } from "@/components/common/DaisyIcon";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { useHeaderMessages } from "@/locales/use-header-messages";
+import { useHeaderMessages, useLocale } from "@/locales/use-header-messages";
+import { getSavedLanguage, setAppLanguage, type Locale } from "@/lib/home-preferences";
 import { HeaderSnowman } from "@/components/common/HeaderSnowman";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 export function Header() {
   const t = useHeaderMessages();
+  const locale = useLocale();
   const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const saved = getSavedLanguage();
+    if (document.documentElement.lang !== saved) {
+      document.documentElement.lang = saved;
+    }
+  }, []);
+
+  const switchLanguage = (next: Locale) => {
+    setAppLanguage(next);
+  };
 
   useEffect(() => {
     const header = headerRef.current;
@@ -105,10 +118,24 @@ export function Header() {
           />
         </Link>
         <HeaderSnowman />
-        <div className="hidden sm:flex items-center text-xs font-bold tracking-wider">
-          <span className="cursor-pointer border-b border-[#411f15] pb-0.5">ENG</span>
-          <span className="mx-1.5 opacity-40">|</span>
-          <span className="cursor-pointer opacity-50 hover:opacity-100 transition-opacity" title="Vietnamese coming soon">VIE</span>
+        <div className="hidden sm:flex items-center text-xs font-bold tracking-wider" role="group" aria-label="Language">
+          <button
+            type="button"
+            onClick={() => switchLanguage("en")}
+            aria-pressed={locale === "en"}
+            className={locale === "en" ? "cursor-pointer border-b border-[#411f15] pb-0.5" : "cursor-pointer opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
+          >
+            ENG
+          </button>
+          <span className="mx-1.5 opacity-40" aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => switchLanguage("vi")}
+            aria-pressed={locale === "vi"}
+            className={locale === "vi" ? "cursor-pointer border-b border-[#411f15] pb-0.5" : "cursor-pointer opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
+          >
+            VIE
+          </button>
         </div>
       </div>
 
@@ -171,6 +198,25 @@ export function Header() {
           <Link href="/gallery"><span className="site-menu-link-label">{t.menu.gallery}</span><ArrowUpRight aria-hidden="true" className="site-menu-arrow" strokeWidth={1.5} /></Link>
           <Link href="/about"><span className="site-menu-link-label">{t.menu.aboutUs}</span><ArrowUpRight aria-hidden="true" className="site-menu-arrow" strokeWidth={1.5} /></Link>
           <Link href="/booking" className="site-mobile-book"><span className="site-menu-link-label">{t.menu.booking}</span><ArrowUpRight aria-hidden="true" className="site-menu-arrow" strokeWidth={1.5} /></Link>
+          <div className="mt-4 flex items-center gap-3 text-xs font-bold tracking-wider" role="group" aria-label="Language">
+            <button
+              type="button"
+              onClick={() => switchLanguage("en")}
+              aria-pressed={locale === "en"}
+              className={locale === "en" ? "min-h-11 px-2 border-b-2 border-[#411f15]" : "min-h-11 px-2 opacity-50"}
+            >
+              ENG
+            </button>
+            <span className="opacity-40" aria-hidden="true">|</span>
+            <button
+              type="button"
+              onClick={() => switchLanguage("vi")}
+              aria-pressed={locale === "vi"}
+              className={locale === "vi" ? "min-h-11 px-2 border-b-2 border-[#411f15]" : "min-h-11 px-2 opacity-50"}
+            >
+              VIE
+            </button>
+          </div>
         </nav>
       </details>
     </header>

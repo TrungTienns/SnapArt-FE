@@ -180,10 +180,83 @@ export const en = {
     readMore: "READ MORE",
     accept: "ACCEPT",
   },
+  artWall: {
+    kicker: "From the studio / A few colourful possibilities",
+    titleLine1: "A little less perfect.",
+    titleLine2: "A little more you.",
+    turnHint: "Turn a print to find a note ↷",
+    flipCue: "Flip for a note ↷",
+    noteSide: "there is no wrong colour ↗",
+    bottomLine1: "Not a masterpiece. A starting point.",
+    bottomLine2: "Your hands will take it somewhere else.",
+    bottomLink: "A glimpse inside our studio",
+    fieldNotes: "SNAPART FIELD NOTES",
+    tryNext: "Try next time",
+    signature: "for the next time we make ♡",
+    backToWall: "Back to the wall",
+    studies: [
+      {
+        alt: "SnapArt studio painting table with flowers and easels",
+        caption: "Flowers, with feeling.",
+        noteTitle: "Make it easier to begin.",
+        note: "A blank canvas can feel like a test. A small practice card gives everyone room to try a brushstroke and mix a colour before starting their piece.",
+        nextStep: "Set a practice card and two colours at each seat. At the end, ask which first step helped people get going.",
+      },
+      {
+        alt: "SnapArt lounge with a sofa beneath the studio logo",
+        caption: "A face. A thousand stories.",
+        noteTitle: "Leave room to linger.",
+        note: "Some of the best conversations happen after the brushes go down. Leave a few minutes for people to share what surprised them, show each other their work, or just sit together.",
+        nextStep: "Leave one question by the sofa: What helped you feel at home today? Use the answers to welcome the next group.",
+      },
+      {
+        alt: "A workshop participant holding a framed seashell artwork",
+        caption: "Still life, full of life.",
+        noteTitle: "Keep a record of the making.",
+        note: "A finished piece hides the small decisions that made it. Keep a photo of a colour test, a rearranged pattern, or a moment when an idea took a new direction.",
+        nextStep: "Add one photo and one sentence to the studio notebook after each workshop. Revisit the notes when planning the next session.",
+      },
+    ],
+  },
+  galleryBook: {
+    kicker: "SnapArt / Gallery",
+    title: "The studio album",
+    marginalia: "a little colour on every page",
+    moreInfo: "More info",
+    prev: "← Previous",
+    next: "Next →",
+    albumNotes: [
+      "Colour always finds a seat.",
+      "It starts with a brushstroke.",
+      "A little study in colour.",
+      "Mix until it feels like yours.",
+      "The good part is still happening.",
+    ],
+  },
+  meetStudio: {
+    imageAlt: "The shared worktable at SnapArt Studio",
+    caption: "SnapArt Studio, Saigon",
+    kicker: "Leave a little room for making.",
+    titleLine1: "Your next",
+    titleLine2: "happy accident.",
+    cta: "Meet your studio",
+  },
   footer: {
     tagline: "SnapArt Studio - The art of expressing emotions through brushstrokes.",
     rights: "ALL RIGHTS RESERVED.",
+    location: "SnapArt Studio · Saigon",
+    workshops: "Workshops",
+    gallery: "Gallery",
+    about: "Our studio",
+    cta: "Come paint with us",
+    note: "In love with paint.",
   },
 } as const;
 
-export type TranslationType = typeof en;
+type DeepWiden<T> =
+  T extends string ? string :
+  T extends readonly (infer U)[] ? readonly DeepWiden<U>[] :
+  T extends object ? { readonly [K in keyof T]: DeepWiden<T[K]> } :
+  T;
+
+export type TranslationType = DeepWiden<typeof en>;

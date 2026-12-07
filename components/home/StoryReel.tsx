@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { en } from "@/locales";
+import { useMessages } from "@/locales";
 import { Play, Pause } from "lucide-react";
 
 interface StoryReelProps {
@@ -34,7 +34,7 @@ export function StoryReel({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const t = en.storyReel;
+  const t = useMessages().storyReel;
 
   useEffect(() => {
     const section = sectionRef.current;

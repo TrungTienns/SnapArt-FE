@@ -1,8 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { en } from "./en";
+import { en, type TranslationType } from "./en";
 import { vi } from "./vi";
+import type { Locale } from "@/lib/home-preferences";
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -10,21 +11,23 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-const getLanguage = () => document.documentElement.lang.split("-")[0].toLowerCase();
-const getServerLanguage = () => "en";
+const getLanguage = (): Locale =>
+  document.documentElement.lang.split("-")[0].toLowerCase() === "vi" ? "vi" : "en";
+const getServerLanguage = (): Locale => "en";
+
+export function useLocale(): Locale {
+  return useSyncExternalStore(subscribe, getLanguage, getServerLanguage);
+}
+
+export function useMessages(): TranslationType {
+  const language = useLocale();
+  return language === "vi" ? vi : en;
+}
 
 export function useHeaderMessages() {
-  const language = useSyncExternalStore(subscribe, getLanguage, getServerLanguage);
-  const translated = language === "vi" ? vi.header : {};
-  return {
-    ...en.header,
-    ...translated,
-    nav: { ...en.header.nav, ...translated.nav },
-    menu: { ...en.header.menu, ...translated.menu },
-  };
+  return useMessages().header;
 }
 
 export function useDrawingMessages() {
-  const language = useSyncExternalStore(subscribe, getLanguage, getServerLanguage);
-  return language === "vi" ? { ...en.drawing, ...vi.drawing } : en.drawing;
+  return useMessages().drawing;
 }
