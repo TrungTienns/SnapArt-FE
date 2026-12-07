@@ -1,5 +1,25 @@
+export type Locale = "en" | "vi";
+
 let introSeen = false;
 let noticeAccepted = false;
+let savedLocale: Locale | null = null;
+
+export function getSavedLanguage(): Locale {
+  if (savedLocale) return savedLocale;
+  try {
+    const stored = localStorage.getItem("snapart.language");
+    if (stored === "vi" || stored === "en") return stored;
+  } catch { /* Use the in-memory fallback. */ }
+  return "en";
+}
+
+export function setAppLanguage(locale: Locale) {
+  savedLocale = locale;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = locale;
+  }
+  try { localStorage.setItem("snapart.language", locale); } catch { /* Use the in-memory fallback. */ }
+}
 
 export function shouldShowIntro() {
   if (introSeen) return false;
