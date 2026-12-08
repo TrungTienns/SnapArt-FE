@@ -11,11 +11,15 @@ interface StoryReelProps {
   isDemo?: boolean;
 }
 
-function loadFilm(video: HTMLVideoElement, requestedSrc?: string) {
-  // Keep the selected rendition if the phone rotates during playback.
-  const src = requestedSrc ?? video.getAttribute("src") ?? (window.matchMedia("(max-width: 900px)").matches
+function getFilmSrc(requestedSrc?: string) {
+  if (requestedSrc) return requestedSrc;
+  return window.matchMedia("(max-width: 900px)").matches
     ? "/assets/videos/snapart-studio-demo-720p.mp4"
-    : "/assets/videos/snapart-studio-demo-4k.mp4");
+    : "/assets/videos/snapart-studio-demo-4k.mp4";
+}
+
+function loadFilm(video: HTMLVideoElement, requestedSrc?: string) {
+  const src = getFilmSrc(requestedSrc);
   if (video.getAttribute("src") === src) return;
   video.src = src;
   video.load();
@@ -41,6 +45,7 @@ export function StoryReel({
     const video = videoRef.current;
     if (!section || !video) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const viewport = window.matchMedia("(max-width: 900px)");
     // Warm the film near the viewport instead of requesting the 4K asset on arrival.
     const preloadObserver = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || reducedMotion.matches || document.hidden) return;
@@ -64,14 +69,24 @@ export function StoryReel({
       if (document.hidden || reducedMotion.matches) video.pause();
       else playIfAllowed();
     };
+    const syncRendition = () => {
+      if (src || !video.getAttribute("src")) return;
+      const currentTime = video.currentTime;
+      const wasPlaying = !video.paused;
+      loadFilm(video);
+      if (Number.isFinite(currentTime)) video.currentTime = currentTime;
+      if (wasPlaying) void video.play().catch(() => {});
+    };
     observer.observe(section);
     document.addEventListener("visibilitychange", syncPlayback);
     reducedMotion.addEventListener("change", syncPlayback);
+    viewport.addEventListener("change", syncRendition);
     return () => {
       observer.disconnect();
       preloadObserver.disconnect();
       document.removeEventListener("visibilitychange", syncPlayback);
       reducedMotion.removeEventListener("change", syncPlayback);
+      viewport.removeEventListener("change", syncRendition);
       video.pause();
     };
   }, [src]);
