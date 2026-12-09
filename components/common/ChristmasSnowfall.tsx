@@ -20,7 +20,9 @@ function subscribe(onChange: () => void) {
 
 function getSnowflakeCount() {
   if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  return window.innerWidth < 768 ? 30 : 65;
+  const mobile = window.innerWidth < 768;
+  const lowMemory = "deviceMemory" in navigator && (navigator as Navigator & { deviceMemory?: number }).deviceMemory! <= 4;
+  return mobile ? 14 : lowMemory ? 30 : 48;
 }
 
 const getServerCount = () => 0;

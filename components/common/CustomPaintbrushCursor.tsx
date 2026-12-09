@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 export function CustomPaintbrushCursor() {
+  const [enabled, setEnabled] = useState(false);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const brushIconRef = useRef<HTMLDivElement | null>(null);
   const posRef = useRef({ x: -100, y: -100 });
@@ -17,6 +18,8 @@ export function CustomPaintbrushCursor() {
     const cursorEl = cursorRef.current;
     const brushEl = brushIconRef.current;
     if (!cursorEl || !brushEl) return;
+    const syncEnabled = () => setEnabled(finePointer.matches);
+    syncEnabled();
 
     let lastTarget: Element | null = null;
     let pendingTarget: Element | null = null;
@@ -108,11 +111,14 @@ export function CustomPaintbrushCursor() {
       document.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("visibilitychange", handleAvailability);
       finePointer.removeEventListener("change", handleAvailability);
+      finePointer.removeEventListener("change", syncEnabled);
       if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
       isVisibleRef.current = false;
     };
   }, []);
+
+  if (!enabled) return null;
 
   return (
     <div
