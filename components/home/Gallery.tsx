@@ -218,7 +218,7 @@ export function Gallery() {
   };
 
   return (
-    <section id="gallery" className="snap-gallery" aria-labelledby="gallery-title">
+    <section id="gallery" data-scroll-snap className="snap-gallery" aria-labelledby="gallery-title">
       <header className="snap-book-heading">
         <div>
           <p className="art-kicker">SnapArt / Gallery</p>

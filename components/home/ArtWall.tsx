@@ -130,7 +130,7 @@ export function ArtWall() {
   };
 
   return (
-    <section id="studio-studies" className="art-wall" aria-labelledby="art-wall-title">
+    <section id="studio-studies" data-scroll-snap className="art-wall" aria-labelledby="art-wall-title">
       <div className="art-wall-heading">
         <p className="art-kicker">From the studio / A few colourful possibilities</p>
         <h2 id="art-wall-title">A little less perfect.<br /><span className="font-pencil">A little more you.</span></h2>

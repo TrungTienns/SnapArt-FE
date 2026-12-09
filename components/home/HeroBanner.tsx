@@ -33,7 +33,10 @@ export function HeroBanner() {
 
       if (!section) return;
 
-      const progress = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      // visualViewport tracks the usable viewport as mobile browser chrome
+      // expands/collapses; falling back keeps older browsers supported.
+      const viewportHeight = window.visualViewport?.height ?? document.documentElement.clientHeight;
+      const progress = Math.min(1, Math.max(0, window.scrollY / viewportHeight));
 
       // --- Wordmark 3-D rotation (left → right) on scroll ---
       if (wordmark && !reducedMotionQuery.matches) {
@@ -45,7 +48,7 @@ export function HeroBanner() {
       // --- Hero banner fade-out on scroll ---
       if (!reducedMotionQuery.matches) {
         // Fade starts at 0% scroll, fully transparent by 65% of viewport height
-        const fadeProgress = Math.min(1, window.scrollY / (window.innerHeight * 0.65));
+        const fadeProgress = Math.min(1, window.scrollY / (viewportHeight * 0.65));
         const opacity = Math.max(0, 1 - fadeProgress);
 
         // When fully invisible, set visibility to hidden so GPU skips compositing it completely
@@ -82,7 +85,7 @@ export function HeroBanner() {
     <section
       ref={sectionRef}
       data-scroll-snap
-      className="relative w-full min-h-screen flex flex-col justify-between pt-24 pb-4 px-4 md:px-12 overflow-hidden bg-[#e9e3d7]"
+      className="relative w-full min-h-svh flex flex-col justify-between pt-24 pb-4 px-4 md:px-12 overflow-hidden bg-[#e9e3d7]"
     >
       {/*
         AUTHENTIC ARTIST CANVAS / EASEL BOARD CONTAINER

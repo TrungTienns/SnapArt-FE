@@ -129,7 +129,7 @@
     line-height: 1.15;
     letter-spacing: -.045em;
     min-height: 60px;
-    transition: color var(--duration-instant) ease, padding-inline-start var(--duration-instant) ease;
+    transition: color var(--duration-instant) ease, transform var(--duration-instant) ease;
   }
   .site-menu-note {
     width: fit-content;
@@ -140,7 +140,7 @@
   }
   .site-mobile-menu nav a > span { font-family: var(--font-child-pencil), cursive; color: var(--color-wordmark-r); }
   .site-mobile-menu nav a:nth-of-type(even) { padding-inline-start: 20px; }
-  .site-mobile-menu nav a:hover { color: var(--color-wordmark-r); padding-inline-start: 12px; }
+  .site-mobile-menu nav a:hover { color: var(--color-wordmark-r); transform: translateX(-8px); }
   .site-mobile-menu nav .site-mobile-book {
     margin-top: 12px;
     padding-inline: 14px;
@@ -167,7 +167,7 @@
     padding: 12px 14px;
     gap: 12px;
   }
-  .site-cookie-banner > span { flex: 1; min-width: 0; font-size: 10px; line-height: 1.5; }
+  .site-cookie-banner > span { flex: 1; min-width: 0; font-size: clamp(11px, 2.8vw, 13px); line-height: 1.45; }
   .site-cookie-banner button { min-height: 44px; flex-shrink: 0; padding-inline: 14px; }
   .studio-about-page { padding: 112px 24px 48px; }
   .studio-about-page h1 { font-size: clamp(54px, 13vw, 92px); margin-block: 32px; }

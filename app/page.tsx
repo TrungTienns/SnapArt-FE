@@ -32,7 +32,7 @@ export default function Home() {
     <>
       {showIntro && <HomeIntro phase={introPhase} onPhaseChange={changePhase} />}
       <div
-        className="relative min-h-screen w-full bg-[#f6f6f6] text-[#411f15] overflow-x-hidden flex flex-col justify-between select-none"
+        className="relative min-h-svh w-full bg-[#f6f6f6] text-[#411f15] overflow-x-clip flex flex-col justify-between select-none"
         inert={showIntro}
         data-intro-pending={(showIntro && introPhase === "painting") || undefined}
       >
