@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { useMessages } from "@/locales";
 import Link from "next/link";
 import Image from "next/image";
 import snapartStudio from "@/public/assets/images/snapart1.jpg";
@@ -70,6 +71,7 @@ export function StudioStudy({ study, landscape = false }: { study: number; lands
 }
 
 export function ArtWall() {
+  const { artWall } = useMessages();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -132,9 +134,9 @@ export function ArtWall() {
   return (
     <section id="studio-studies" data-scroll-snap className="art-wall" aria-labelledby="art-wall-title">
       <div className="art-wall-heading">
-        <p className="art-kicker">From the studio / A few colourful possibilities</p>
-        <h2 id="art-wall-title">A little less perfect.<br /><span className="font-pencil">A little more you.</span></h2>
-        <p className="art-wall-turn-hint font-pencil">Turn a print to find a note ↷</p>
+        <p className="art-kicker">{artWall.kicker}</p>
+        <h2 id="art-wall-title">{artWall.titleLine1}<br /><span className="font-pencil">{artWall.titleLine2}</span></h2>
+        <p className="art-wall-turn-hint font-pencil">{artWall.turnHint}</p>
       </div>
       <div className="art-wall-gallery">
         {studioPhotos.map(({ image, alt, caption }, index) => (
@@ -143,7 +145,7 @@ export function ArtWall() {
               type="button"
               className="studio-study-trigger"
               aria-haspopup="dialog"
-              aria-label={`Read the note behind ${caption}`}
+              aria-label={`${artWall.flipCue}: ${caption}`}
               onClick={event => {
                 openerRef.current = event.currentTarget;
                 setActiveIndex(index);
@@ -155,14 +157,14 @@ export function ArtWall() {
                 alt={alt}
                 sizes={studioPhotoSizes}
               />
-              <span className="studio-study-flip-cue font-pencil" aria-hidden="true">Flip for a note ↷</span>
+              <span className="studio-study-flip-cue font-pencil" aria-hidden="true">{artWall.flipCue}</span>
             </button>
             <figcaption className="studio-study-caption"><span>STUDY / 0{index + 1}</span><span className="font-pencil">{caption}</span></figcaption>
           </figure>
         ))}
-        <p className="art-wall-note font-pencil" aria-hidden="true">there is no wrong colour ↗</p>
+        <p className="art-wall-note font-pencil" aria-hidden="true">{artWall.noteSide}</p>
       </div>
-      <div className="art-wall-bottom"><p>Not a masterpiece. A starting point.<br />Your hands will take it somewhere else.</p><Link href="#story-reel">A glimpse inside our studio <span aria-hidden="true">↗</span></Link></div>
+      <div className="art-wall-bottom"><p>{artWall.bottomLine1}<br />{artWall.bottomLine2}</p><Link href="#story-reel">{artWall.bottomLink} <span aria-hidden="true">↗</span></Link></div>
       <dialog
         ref={dialogRef}
         className="studio-postcard-dialog"
@@ -194,23 +196,23 @@ export function ArtWall() {
                   </figcaption>
                 </figure>
                 <div className="studio-postcard-back">
-                  <div className="studio-postcard-mark"><span>SNAPART FIELD NOTES</span><span>0{(activeIndex ?? 0) + 1} / 03</span></div>
+                  <div className="studio-postcard-mark"><span>{artWall.fieldNotes}</span><span>0{(activeIndex ?? 0) + 1} / 03</span></div>
                   <div>
                     <h3 id="studio-postcard-title" className="font-pencil">{activePhoto.noteTitle}</h3>
                     <div id="studio-postcard-note">
                       <p className="font-pencil">{activePhoto.note}</p>
                       <div className="studio-postcard-next">
-                        <span>Try next time</span>
+                        <span>{artWall.tryNext}</span>
                         <p className="font-pencil">{activePhoto.nextStep}</p>
                       </div>
                     </div>
                   </div>
-                  <span className="studio-postcard-signature font-pencil">for the next time we make ♡</span>
+                  <span className="studio-postcard-signature font-pencil">{artWall.signature}</span>
                 </div>
               </div>
             </div>
             <button className="studio-postcard-close" type="button" onClick={returnPhoto}>
-              <span aria-hidden="true">←</span> Back to the wall
+              <span aria-hidden="true">←</span> {artWall.backToWall}
             </button>
           </>
         )}

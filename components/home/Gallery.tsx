@@ -4,20 +4,13 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties,
 import Image from "next/image";
 import Link from "next/link";
 import { galleryPhotos, type GalleryPhoto } from "@/constants/gallery";
+import { useMessages } from "@/locales";
 
 const previewPhotos = galleryPhotos.slice(0, 5);
 // Keep archive-only images nearest the spread so they differ from the open photo.
 const fanPhotos = [5, 1, 2, 0, 6, 4, 7, 3].map(index => galleryPhotos[index]);
 const turnDuration = 900;
 const turnThreshold = 0.5;
-const albumNotes = [
-  "Colour always finds a seat.",
-  "It starts with a brushstroke.",
-  "A little study in colour.",
-  "Mix until it feels like yours.",
-  "The good part is still happening.",
-];
-
 function folio(index: number) {
   return String(index + 1).padStart(2, "0");
 }
@@ -85,21 +78,23 @@ const BookPhoto = memo(function BookPhoto({ photo }: { photo: GalleryPhoto }) {
 });
 
 const BookText = memo(function BookText({ index, moving = false }: { index: number; moving?: boolean }) {
+  const { galleryBook } = useMessages();
   return (
     <div className="snap-book-text">
       <p className="snap-book-page-number">{folio(index)} <span>—</span> {folio(previewPhotos.length - 1)}</p>
       <div className="snap-book-page-heading">
         <p className="snap-book-photo-title">{previewPhotos[index].title}</p>
-        <p className="snap-book-photo-note font-pencil">{albumNotes[index]}</p>
+        <p className="snap-book-photo-note font-pencil">{galleryBook.albumNotes[index]}</p>
       </div>
-      {moving ? <span className="snap-gallery-more">More info <span>→</span></span> : (
-        <Link className="snap-gallery-more" href="/gallery">More info <span aria-hidden="true">→</span></Link>
+      {moving ? <span className="snap-gallery-more">{galleryBook.moreInfo} <span>→</span></span> : (
+        <Link className="snap-gallery-more" href="/gallery">{galleryBook.moreInfo} <span aria-hidden="true">→</span></Link>
       )}
     </div>
   );
 });
 
 export function Gallery() {
+  const { galleryBook } = useMessages();
   const [page, setPage] = useState(0);
   const [turn, setTurn] = useState<PageTurn | null>(null);
   const leaf = useRef<HTMLDivElement>(null);
@@ -221,10 +216,10 @@ export function Gallery() {
     <section id="gallery" data-scroll-snap className="snap-gallery" aria-labelledby="gallery-title">
       <header className="snap-book-heading">
         <div>
-          <p className="art-kicker">SnapArt / Gallery</p>
-          <h2 id="gallery-title">The studio album</h2>
+          <p className="art-kicker">{galleryBook.kicker}</p>
+          <h2 id="gallery-title">{galleryBook.title}</h2>
         </div>
-        <p className="snap-book-marginalia font-pencil">a little colour on every page</p>
+        <p className="snap-book-marginalia font-pencil">{galleryBook.marginalia}</p>
       </header>
 
       <div className="snap-book-stage">

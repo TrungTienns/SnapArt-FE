@@ -17,6 +17,7 @@ export function setAppLanguage(locale: Locale) {
   savedLocale = locale;
   if (typeof document !== "undefined") {
     document.documentElement.lang = locale;
+    document.cookie = `snapart.language=${locale}; path=/; max-age=31536000; samesite=lax`;
   }
   try { localStorage.setItem("snapart.language", locale); } catch { /* Use the in-memory fallback. */ }
 }
