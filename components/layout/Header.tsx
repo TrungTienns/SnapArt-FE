@@ -123,7 +123,7 @@ export function Header() {
             type="button"
             onClick={() => switchLanguage("en")}
             aria-pressed={locale === "en"}
-            className={locale === "en" ? "cursor-pointer border-b border-[#411f15] pb-0.5" : "cursor-pointer opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
+            className={locale === "en" ? "cursor-pointer min-h-11 min-w-11 px-2 inline-flex items-center justify-center border-b border-[#411f15] pb-0.5" : "cursor-pointer min-h-11 min-w-11 px-2 inline-flex items-center justify-center opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
           >
             ENG
           </button>
@@ -132,7 +132,7 @@ export function Header() {
             type="button"
             onClick={() => switchLanguage("vi")}
             aria-pressed={locale === "vi"}
-            className={locale === "vi" ? "cursor-pointer border-b border-[#411f15] pb-0.5" : "cursor-pointer opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
+            className={locale === "vi" ? "cursor-pointer min-h-11 min-w-11 px-2 inline-flex items-center justify-center border-b border-[#411f15] pb-0.5" : "cursor-pointer min-h-11 min-w-11 px-2 inline-flex items-center justify-center opacity-50 hover:opacity-100 transition-opacity pb-0.5"}
           >
             VIE
           </button>

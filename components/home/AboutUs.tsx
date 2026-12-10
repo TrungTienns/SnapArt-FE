@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { en } from "@/locales";
+import { useMessages } from "@/locales";
 import { ArrowUpRight } from "lucide-react";
 
 function TitleLine({
@@ -46,6 +46,7 @@ function AboutBlob({ layer }: { layer: "back" | "front" }) {
 }
 
 export function AboutUs() {
+  const { aboutUs } = useMessages();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -77,14 +78,14 @@ export function AboutUs() {
       ref={sectionRef}
       id="about-us"
       data-scroll-snap
-      aria-label={en.aboutUs.cta}
+      aria-label={aboutUs.cta}
       className="about-us-section relative bg-[var(--color-surface-muted)]"
     >
       <div className="about-us-mobile">
         <div className="about-us-mobile-heading">
-          <p className="art-kicker">{en.aboutUs.mobileLocation}</p>
-          <h2><Link href="/about">{en.aboutUs.cta}<ArrowUpRight aria-hidden="true" strokeWidth={1.3} /></Link></h2>
-          <p className="about-us-mobile-note font-pencil">{en.aboutUs.script}</p>
+          <p className="art-kicker">{aboutUs.mobileLocation}</p>
+          <h2><Link href="/about">{aboutUs.cta}<ArrowUpRight aria-hidden="true" strokeWidth={1.3} /></Link></h2>
+          <p className="about-us-mobile-note font-pencil">{aboutUs.script}</p>
         </div>
         <div className="about-us-mobile-print">
           <Image
@@ -102,15 +103,15 @@ export function AboutUs() {
             className="about-us-mobile-stamp"
           />
         </div>
-        <p className="about-us-mobile-intro">{en.aboutUs.intro}</p>
+        <p className="about-us-mobile-intro">{aboutUs.intro}</p>
       </div>
       <div className="about-us-stage">
         <AboutBlob layer="back" />
 
-        <h2 id="about-us-title" className="about-us-display" aria-label={`${en.aboutUs.land} ${en.aboutUs.title}`}>
-          <TitleLine className="about-us-line-1">{en.aboutUs.land}</TitleLine>
+        <h2 id="about-us-title" className="about-us-display" aria-label={`${aboutUs.land} ${aboutUs.title}`}>
+          <TitleLine className="about-us-line-1">{aboutUs.land}</TitleLine>
           <Link href="/about" className="about-us-title-link" aria-label="About SnapArt — meet the studio">
-            <TitleLine className="about-us-line-2">{en.aboutUs.title}</TitleLine>
+            <TitleLine className="about-us-line-2">{aboutUs.title}</TitleLine>
           </Link>
         </h2>
 
@@ -124,9 +125,9 @@ export function AboutUs() {
           />
         </div>
 
-        <p className="about-us-intro">{en.aboutUs.intro}</p>
+        <p className="about-us-intro">{aboutUs.intro}</p>
         <p aria-hidden="true" className="about-us-script font-pencil">
-          {en.aboutUs.script}
+          {aboutUs.script}
         </p>
 
         <AboutBlob layer="front" />

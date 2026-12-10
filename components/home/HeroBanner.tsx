@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { SunBadge } from "@/components/common/SunBadge";
 import { InteractiveCanvasPaper } from "@/components/common/InteractiveCanvasPaper";
-import { en } from "@/locales";
+import { useMessages } from "@/locales";
 
 const snapArtLetters = [
   { character: "S", color: "var(--color-wordmark-s)" },
@@ -17,6 +17,7 @@ const snapArtLetters = [
 ] as const;
 
 export function HeroBanner() {
+  const { hero } = useMessages();
   const wordmarkRef = useRef<HTMLSpanElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   /** Ref for the inner canvas paper — drawing is restricted to this area */
@@ -33,7 +34,10 @@ export function HeroBanner() {
 
       if (!section) return;
 
-      const progress = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      // visualViewport tracks the usable viewport as mobile browser chrome
+      // expands/collapses; falling back keeps older browsers supported.
+      const viewportHeight = window.visualViewport?.height ?? document.documentElement.clientHeight;
+      const progress = Math.min(1, Math.max(0, window.scrollY / viewportHeight));
 
       // --- Wordmark 3-D rotation (left → right) on scroll ---
       if (wordmark && !reducedMotionQuery.matches) {
@@ -45,7 +49,7 @@ export function HeroBanner() {
       // --- Hero banner fade-out on scroll ---
       if (!reducedMotionQuery.matches) {
         // Fade starts at 0% scroll, fully transparent by 65% of viewport height
-        const fadeProgress = Math.min(1, window.scrollY / (window.innerHeight * 0.65));
+        const fadeProgress = Math.min(1, window.scrollY / (viewportHeight * 0.65));
         const opacity = Math.max(0, 1 - fadeProgress);
 
         // When fully invisible, set visibility to hidden so GPU skips compositing it completely
@@ -82,7 +86,7 @@ export function HeroBanner() {
     <section
       ref={sectionRef}
       data-scroll-snap
-      className="relative w-full min-h-screen flex flex-col justify-between pt-24 pb-4 px-4 md:px-12 overflow-hidden bg-[#e9e3d7]"
+      className="relative w-full min-h-svh flex flex-col justify-between pt-24 pb-4 px-4 md:px-12 overflow-hidden bg-[#e9e3d7]"
     >
       {/*
         AUTHENTIC ARTIST CANVAS / EASEL BOARD CONTAINER
@@ -113,15 +117,15 @@ export function HeroBanner() {
       <div className="relative z-10 w-full flex-1 flex flex-col justify-between pointer-events-none mt-4">
         {/* Badge 1: Top-Left "ABOUT US" */}
         <div className="pt-2 pl-4 md:pl-16 animate-sun-badge-left pointer-events-auto">
-          <Link href="#about-us" aria-label={en.hero.badgeAbout} className="inline-block">
-            <SunBadge text={en.hero.badgeAbout} spinDirection="normal" />
+          <Link href="#about-us" aria-label={hero.badgeAbout} className="inline-block">
+            <SunBadge text={hero.badgeAbout} spinDirection="normal" />
           </Link>
         </div>
 
         {/* Badge 2: Mid-Right "STORY REELS" */}
         <div className="flex justify-end pr-8 md:pr-24 -mt-6 animate-sun-badge-right pointer-events-auto">
-          <a href="#story-reel" aria-label={en.hero.badgeStoryReels} className="inline-block">
-            <SunBadge text={en.hero.badgeStoryReels} spinDirection="reverse" />
+          <a href="#story-reel" aria-label={hero.badgeStoryReels} className="inline-block">
+            <SunBadge text={hero.badgeStoryReels} spinDirection="reverse" />
           </a>
         </div>
       </div>
@@ -129,7 +133,7 @@ export function HeroBanner() {
       {/* 3. Giant Bottom Typography */}
       <div className="relative z-10 w-full mt-auto flex flex-col items-center text-center pointer-events-none select-none pb-4">
         <h1 className="w-full text-[10vw] sm:text-[9.5vw] md:text-[8.5vw] font-black uppercase tracking-[-0.03em] leading-[0.92] text-[#411f15] select-none text-center animate-title-up flex flex-wrap items-baseline justify-center gap-x-3 md:gap-x-5">
-          <span>{en.hero.titlePrefix}</span>
+          <span>{hero.titlePrefix}</span>
 
           {/* Perfectly aligned childlike pencil font with vertical floating animation */}
           <span
@@ -144,13 +148,13 @@ export function HeroBanner() {
             ))}
           </span>
 
-          <span>{en.hero.titleSuffix}</span>
+          <span>{hero.titleSuffix}</span>
           <br className="w-full basis-full h-0" />
-          <span className="w-full block mt-1">{en.hero.titleLine2}</span>
+          <span className="w-full block mt-1">{hero.titleLine2}</span>
         </h1>
 
         <p className="mt-4 md:mt-6 text-xs md:text-sm font-extrabold uppercase tracking-[0.14em] text-[#411f15]/80 max-w-3xl px-4 animate-subtitle-up">
-          {en.hero.subtitle}
+          {hero.subtitle}
         </p>
       </div>
 
