@@ -189,7 +189,7 @@ export function ArtWall() {
             <div className="studio-postcard-sheet" ref={sheetRef}>
               <div className="studio-postcard-flip" ref={flipRef}>
                 <figure className="studio-postcard-front" aria-hidden="true" data-study={activeIndex}>
-                  <Image className="studio-study-photo" src={activePhoto.image} alt="" sizes={studioPhotoSizes} loading="eager" />
+                  <Image className="studio-study-photo" src={activePhoto.image} alt="" sizes="(max-width: 700px) 88vw, 600px" placeholder="blur" loading="eager" />
                   <figcaption className="studio-study-caption">
                     <span>STUDY / 0{(activeIndex ?? 0) + 1}</span>
                     <span className="font-pencil">{activePhoto.caption}</span>

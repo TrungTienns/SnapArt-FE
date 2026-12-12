@@ -31,8 +31,7 @@ export default function WorkshopsPage() {
             alt="Hands painting together at a table with brushes, ceramics and colourful paint"
             fill
             sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
+            priority
           />
           <div className="workshop-studio-intro">
             <p className="art-kicker">SnapArt Studio · Saigon</p>
@@ -51,7 +50,7 @@ export default function WorkshopsPage() {
               <li key={photoId} className="workshop-studio-print" data-medium={photoId}>
                 {photo && (
                   <div className="workshop-studio-sample">
-                    <Image src={photo.image} alt={photo.alt} fill sizes={sizes} />
+                    <Image src={photo.image} alt={photo.alt} fill sizes={sizes} placeholder={typeof photo.image === "string" ? "empty" : "blur"} />
                   </div>
                 )}
                 <h3>{title}</h3>

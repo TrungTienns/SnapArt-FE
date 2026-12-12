@@ -61,7 +61,8 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     let canvasInView = true;
     let canvasWidth = 0;
     let canvasHeight = 0;
-    const canRender = () => canvasInView && !document.hidden;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canRender = () => canvasInView && !document.hidden && !reducedMotion.matches;
 
     const updateRects = () => {
       cachedCanvasRectRef.current = canvas.getBoundingClientRect();
@@ -171,6 +172,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     });
     intersectionObserver.observe(canvas);
     document.addEventListener("visibilitychange", syncVisibility);
+    reducedMotion.addEventListener("change", syncVisibility);
     // Resume fading any retained strokes after changing drawing modes.
     if (segmentsRef.current.length) ensureRenderLoop();
 
@@ -329,6 +331,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("scroll", invalidateRects);
       document.removeEventListener("visibilitychange", syncVisibility);
+    reducedMotion.removeEventListener("change", syncVisibility);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);

@@ -172,6 +172,14 @@ body {
   animation: bannerSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s both;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-header, .animate-sun-badge-left, .animate-sun-badge-right,
+  .animate-title-up, .animate-subtitle-up, .animate-cookie-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Interactive hero canvas painting controls */
 .banner-paint-canvas { pointer-events: none; }
 .banner-paint-canvas.is-drawing { pointer-events: auto; touch-action: none; cursor: crosshair; }
