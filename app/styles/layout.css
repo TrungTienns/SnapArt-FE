@@ -66,6 +66,7 @@
 }
 .site-footer-bottom .font-pencil { font-size: 22px; }
 .site-footer a:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 4px; }
+.site-header :is(a, button, summary):focus-visible { outline: 2px solid var(--color-wordmark-r); outline-offset: 4px; border-radius: 4px; }
 @media (max-width: 700px) {
   .site-footer-main { align-items: flex-start; flex-direction: column; gap: var(--space-2); }
 }

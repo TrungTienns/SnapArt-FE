@@ -53,7 +53,7 @@ const BookFan = memo(function BookFan() {
           key={photo.id}
           style={{ "--fan-step": index % 4 + 1 } as CSSProperties}
         >
-          <div><Image src={photo.image} alt="" fill sizes="(max-width: 660px) 30vw, 320px" draggable={false} /></div>
+          <div><Image src={photo.image} alt="" fill sizes="(max-width: 660px) 45vw, (max-width: 1500px) 34vw, 510px" placeholder={typeof photo.image === "string" ? "empty" : "blur"} draggable={false} /></div>
         </div>
       ))}
     </div>
@@ -232,6 +232,13 @@ export function Gallery() {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onLostPointerCapture={endDrag}
+          tabIndex={0}
+          role="group"
+          aria-label="Gallery album pages. Use the left and right arrow keys to turn pages."
+          onKeyDown={event => {
+            if (event.key === "ArrowLeft") { event.preventDefault(); turnPage(-1); }
+            if (event.key === "ArrowRight") { event.preventDefault(); turnPage(1); }
+          }}
         >
           <div className="snap-book-left">
             <BookPhoto photo={previewPhotos[leftPage]} />

@@ -159,12 +159,14 @@ export function HeroBanner() {
       </div>
 
       {/* 4. Decorative Floating Paint Palette */}
-      <div
+      <Link
+        href="/custom-art"
         title="Custom Art on Demand"
+        aria-label="Custom Art on Demand"
         className="fixed right-4 top-1/2 -translate-y-1/2 z-30 hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#411f15]/20 shadow-sm cursor-pointer hover:scale-110 transition-transform animate-sun-badge-right pointer-events-auto"
       >
         <span className="text-sm">🎨</span>
-      </div>
+      </Link>
 
       {/* 5. DRAWING LAYER — clipped to the inner canvas paper (paperRef) */}
       <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden">
