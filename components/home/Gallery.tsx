@@ -234,7 +234,7 @@ export function Gallery() {
           onLostPointerCapture={endDrag}
           tabIndex={0}
           role="group"
-          aria-label="Gallery album pages. Use the left and right arrow keys to turn pages."
+          aria-label={`${galleryBook.prev} / ${galleryBook.next}`}
           onKeyDown={event => {
             if (event.key === "ArrowLeft") { event.preventDefault(); turnPage(-1); }
             if (event.key === "ArrowRight") { event.preventDefault(); turnPage(1); }
@@ -265,11 +265,11 @@ export function Gallery() {
       </div>
 
       <div className="snap-book-footer" role="group" aria-label="Album pages">
-        <button type="button" disabled={page <= 0} aria-disabled={!!turn || undefined} aria-controls="gallery-album-pages" onClick={() => turnPage(-1)}>← Previous</button>
+        <button type="button" disabled={page <= 0} aria-disabled={!!turn || undefined} aria-controls="gallery-album-pages" onClick={() => turnPage(-1)}>{galleryBook.prev}</button>
         <span role="status" aria-label={`Photo ${page + 1} of ${previewPhotos.length}`}>
           {folio(page)} — {folio(lastPage)}
         </span>
-        <button type="button" disabled={page === lastPage} aria-disabled={!!turn || undefined} aria-controls="gallery-album-pages" onClick={() => turnPage(1)}>Next →</button>
+        <button type="button" disabled={page === lastPage} aria-disabled={!!turn || undefined} aria-controls="gallery-album-pages" onClick={() => turnPage(1)}>{galleryBook.next}</button>
       </div>
     </section>
   );

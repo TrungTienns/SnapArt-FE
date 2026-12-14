@@ -3,7 +3,6 @@ import { Shadows_Into_Light } from "next/font/google";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/common/SmoothScrollProvider";
 import { CustomPaintbrushCursor } from "@/components/common/CustomPaintbrushCursor";
-import { cookies } from "next/headers";
 
 // Light handwritten wordmark font
 const shadowsIntoLight = Shadows_Into_Light({
@@ -38,14 +37,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const language = (await cookies()).get("snapart.language")?.value === "vi" ? "vi" : "en";
   return (
-    <html lang={language} suppressHydrationWarning className={`h-full ${shadowsIntoLight.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`h-full ${shadowsIntoLight.variable}`}>
       <body className="min-h-full flex flex-col font-sans antialiased bg-[#fbfbf9] text-[#411f15] selection:bg-[#f2b8cb] selection:text-[#411f15]">
         {/* Custom 3D Paintbrush Cursor */}
         <CustomPaintbrushCursor />

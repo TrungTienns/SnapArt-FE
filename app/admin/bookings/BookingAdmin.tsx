@@ -78,7 +78,7 @@ export function BookingAdmin() {
       if (!active) return;
       setCode(selectedCode);
       if (cause instanceof SnapArtApiError && cause.status === 401) setMode("login");
-      else setMode("unavailable");
+      else { setMode("unavailable"); setError(cause instanceof SnapArtApiError ? cause.message : "Could not connect. Please try again."); }
     });
     return () => { active = false; };
   }, []);
@@ -112,7 +112,9 @@ export function BookingAdmin() {
 
   function updateStatus(booking: Booking, status: Status, localStart?: string) {
     void perform(async () => {
-      const confirmedStartAt = localStart ? new Date(`${localStart}:00+07:00`) : null;
+      const normalizedStart = localStart && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(localStart)
+        ? `${localStart}:00` : localStart;
+      const confirmedStartAt = normalizedStart ? new Date(`${normalizedStart}+07:00`) : null;
       if (confirmedStartAt && !Number.isFinite(confirmedStartAt.getTime())) {
         setError("Enter a valid start time.");
         return;
@@ -121,7 +123,12 @@ export function BookingAdmin() {
         method: "PATCH",
         body: JSON.stringify({ status, confirmedStartAt: confirmedStartAt?.toISOString() }),
       });
-      await loadBookings(code);
+      setPage((current) => ({
+        ...current,
+        bookings: current.bookings.map((item) => item.id === booking.id
+          ? { ...item, status, confirmedStartAt: confirmedStartAt?.toISOString() ?? item.confirmedStartAt }
+          : item),
+      }));
     });
   }
 
@@ -182,7 +189,12 @@ export function BookingAdmin() {
                         if (cause instanceof SnapArtApiError && cause.status === 409) await loadBookings(code);
                         throw cause;
                       }
-                      await loadBookings(code);
+                      setPage((current) => ({
+                        ...current,
+                        bookings: current.bookings.map((item) => item.id === booking.id
+                          ? { ...item, checkedInAt: new Date().toISOString() }
+                          : item),
+                      }));
                     })}>Check in group · {booking.seatCount} guests</button>
                   </>
                 )}
