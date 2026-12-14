@@ -15,11 +15,11 @@ export function CustomPaintbrushCursor() {
 
   useEffect(() => {
     const finePointer = window.matchMedia("(pointer: fine)");
+    const syncEnabled = () => setEnabled(finePointer.matches);
+    syncEnabled();
     const cursorEl = cursorRef.current;
     const brushEl = brushIconRef.current;
     if (!cursorEl || !brushEl) return;
-    const syncEnabled = () => setEnabled(finePointer.matches);
-    syncEnabled();
 
     let lastTarget: Element | null = null;
     let pendingTarget: Element | null = null;
@@ -94,6 +94,7 @@ export function CustomPaintbrushCursor() {
       scheduleRender();
     };
     const handleAvailability = () => {
+      syncEnabled();
       if (document.hidden || !finePointer.matches) handleMouseLeave();
     };
 
@@ -116,7 +117,7 @@ export function CustomPaintbrushCursor() {
       rafIdRef.current = null;
       isVisibleRef.current = false;
     };
-  }, []);
+  }, [enabled]);
 
   if (!enabled) return null;
 

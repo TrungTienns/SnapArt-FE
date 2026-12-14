@@ -103,7 +103,12 @@ export function BookingRequestForm() {
   const preferredDate = parseWorkshopDate(details.preferredDate);
 
   async function goTo(next: number) {
-    if (next === step || pending.current || turn.current) return;
+    if (next === step || pending.current) return;
+    if (turn.current) {
+      turn.current.cancel();
+      turn.current = null;
+      setIsTurning(false);
+    }
     setError("");
     moveFocus.current = true;
 
@@ -188,7 +193,9 @@ export function BookingRequestForm() {
       }
       if (!details.contactName.trim()) errors.contactName = "Enter your name.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.contactEmail.trim())) errors.contactEmail = "Enter an email address for your ticket.";
-      if (!/^\+?(?:[ ()-]*[0-9]){8,15}[ ()-]*$/.test(details.contactPhone.trim())) {
+      const phone = details.contactPhone.trim();
+      const phoneDigits = phone.replace(/\D/g, "");
+      if (!/^\+?[0-9][0-9 ()-]*$/.test(phone) || phoneDigits.length < 8 || phoneDigits.length > 15) {
         errors.contactPhone = "Enter a phone number with 8 to 15 digits.";
       }
       setFieldErrors(errors);
@@ -407,6 +414,9 @@ export function BookingRequestForm() {
                       <div><dt>Phone number</dt><dd>{details.contactPhone.trim()}</dd></div>
                       {details.notes.trim() && <div><dt>Notes</dt><dd>{details.notes.trim()}</dd></div>}
                     </dl>
+                    {(!preferredDate || preferredDate < studioCalendar.format(new Date())) && (
+                      <button className="workshop-back" type="button" onClick={() => goTo(1)}>Edit date</button>
+                    )}
                     <p className="workshop-review-note">We’ll call to confirm your workshop time and availability.</p>
                   </>
                 )}
