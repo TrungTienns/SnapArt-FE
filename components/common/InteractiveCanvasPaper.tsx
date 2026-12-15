@@ -38,6 +38,7 @@ interface InteractiveCanvasPaperProps {
 export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperProps) {
   const t = useDrawingMessages();
   const [drawingEnabled, setDrawingEnabled] = useState(false);
+  const drawingEnabledRef = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const segmentsRef = useRef<StrokeSegment[]>([]);
   const pointsBufferRef = useRef<Point[]>([]);
@@ -98,7 +99,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     window.addEventListener("scroll", invalidateRects, { passive: true });
 
     // Life duration before full disappearance (3s)
-    const LIFE_SPAN = drawingEnabled ? 6000 : 3000;
+    const LIFE_SPAN = 6000;
 
     const render = () => {
       if (!canRender()) {
@@ -278,7 +279,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
 
     let activeTouch: number | null = null;
     const startTouch = (event: TouchEvent) => {
-      if (!drawingEnabled || activeTouch !== null || event.touches.length !== 1) return;
+      if (!drawingEnabledRef.current || activeTouch !== null || event.touches.length !== 1) return;
       const touch = event.changedTouches[0];
       activeTouch = touch.identifier;
       if (event.cancelable) event.preventDefault();
@@ -301,7 +302,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
     };
 
     const startStroke = (event: PointerEvent) => {
-      if (!drawingEnabled || event.pointerType === "touch" || !event.isPrimary || event.button !== 0) return;
+      if (!drawingEnabledRef.current || event.pointerType === "touch" || !event.isPrimary || event.button !== 0) return;
       activePointer = event.pointerId;
       pointsBufferRef.current = [];
       updateRects();
@@ -348,7 +349,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
     };
-  }, [drawAreaRef, drawingEnabled]);
+  }, [drawAreaRef]);
 
   return (
     <>
@@ -362,7 +363,7 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
         type="button"
         className="banner-paint-toggle"
         aria-pressed={drawingEnabled}
-        onClick={() => setDrawingEnabled(enabled => !enabled)}
+          onClick={() => setDrawingEnabled(enabled => { drawingEnabledRef.current = !enabled; return !enabled; })}
       >
         <span className="banner-paint-label">
           <span>{drawingEnabled ? t.finish : t.start}</span>

@@ -302,7 +302,6 @@
   }
 
   .about-us-title-link { bottom: 20%; }
-  .about-us-stage { min-height: 580px; }
   .about-us-display { font-size: clamp(54px, 17vw, 120px); }
   .about-us-intro { width: min(320px, calc(100% - 48px)); font-size: 13px; line-height: 1.4; }
 }

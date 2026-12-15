@@ -78,17 +78,7 @@ export function ChristmasSnowfall() {
   const count = useSyncExternalStore(subscribe, getSnowflakeCount, getServerCount);
   if (!count) return null;
 
-  return (
-    <div aria-hidden="true" style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 40 }}>
-      <Snowfall
-        snowflakeCount={count}
-        color="#ffffffff"
-        radius={[1.5, 3.5]}
-        speed={[1, 2.4]}
-        wind={[-0.2, 0.5]}
-        style={{ width: "100%", height: "100%", pointerEvents: "none" }}
-      />
-      <SnowCrystals count={Math.max(8, Math.round(count / 3))} />
-    </div>
-  );
+  return <div aria-hidden="true" style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 40 }}>
+    <SnowCrystals count={count} />
+  </div>;
 }
