@@ -10,8 +10,6 @@ export const metadata: Metadata = {
 
 export default function BookingPage() {
   return (
-    <>
-
       <MainLayout className="workshop-page">
         <div className="workshop-shell">
           <header className="workshop-masthead">
@@ -24,6 +22,5 @@ export default function BookingPage() {
           <BookingRequestForm />
         </div>
       </MainLayout>
-    </>
   );
 }

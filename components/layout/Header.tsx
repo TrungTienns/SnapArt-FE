@@ -202,7 +202,7 @@ export function Header() {
               type="button"
               onClick={() => switchLanguage("en")}
               aria-pressed={locale === "en"}
-              className={locale === "en" ? "min-h-11 px-2 border-b-2 border-[#411f15]" : "min-h-11 px-2 opacity-50"}
+              className={locale === "en" ? "min-h-11 min-w-11 px-2 inline-flex items-center justify-center border-b-2 border-[#411f15]" : "min-h-11 min-w-11 px-2 inline-flex items-center justify-center opacity-75"}
             >
               ENG
             </button>
@@ -211,7 +211,7 @@ export function Header() {
               type="button"
               onClick={() => switchLanguage("vi")}
               aria-pressed={locale === "vi"}
-              className={locale === "vi" ? "min-h-11 px-2 border-b-2 border-[#411f15]" : "min-h-11 px-2 opacity-50"}
+              className={locale === "vi" ? "min-h-11 min-w-11 px-2 inline-flex items-center justify-center border-b-2 border-[#411f15]" : "min-h-11 min-w-11 px-2 inline-flex items-center justify-center opacity-75"}
             >
               VIE
             </button>

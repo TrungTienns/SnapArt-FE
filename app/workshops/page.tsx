@@ -21,8 +21,6 @@ const mediums = [
 
 export default function WorkshopsPage() {
   return (
-    <>
-
       <MainLayout className="workshop-studio">
         <section className="workshop-studio-hero" aria-labelledby="workshop-studio-title">
           <Image
@@ -62,7 +60,7 @@ export default function WorkshopsPage() {
             <summary>Photo credits</summary>
             <ul>
               {mediums.map(({ photoId, photo }) => photo?.credit && (
-                <li key={photoId}><a href={photo.credit.url}>{photo.credit.name} / Pexels</a></li>
+                <li key={photoId}><a href={photo.credit.url} target="_blank" rel="noopener noreferrer">{photo.credit.name} / Pexels</a></li>
               ))}
             </ul>
           </details>
@@ -86,6 +84,5 @@ export default function WorkshopsPage() {
           </div>
         </section>
       </MainLayout>
-    </>
   );
 }

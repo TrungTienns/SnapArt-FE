@@ -89,6 +89,16 @@ body {
   }
 }
 
+.site-cookie-banner :is(a, button):focus-visible,
+.banner-paint-toggle:focus-visible,
+.snap-book-object:focus-visible,
+.studio-about-page a:focus-visible,
+.site-mobile-menu summary:focus-visible,
+.workshop-calendar :is(button, input):focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 4px;
+}
+
 @media (pointer: coarse) {
   .snapart-custom-cursor { display: none; }
 }

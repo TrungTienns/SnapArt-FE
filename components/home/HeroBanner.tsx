@@ -106,7 +106,7 @@ export function HeroBanner() {
         <div className="absolute top-3 md:top-5 left-3 md:left-5 right-3 md:right-5 bottom-0 border-t border-x border-b-0 border-dashed border-[#411f15]/15 rounded-t-[16px] md:rounded-t-[26px] pointer-events-none z-10" />
 
         {/* Artist Stamp / Studio Label watermark in bottom right corner */}
-        <div className="absolute bottom-4 right-8 md:bottom-5 md:right-12 z-10 pointer-events-none select-none opacity-20 flex items-center gap-2">
+        <div aria-hidden="true" className="absolute bottom-4 right-8 md:bottom-5 md:right-12 z-10 pointer-events-none select-none opacity-20 flex items-center gap-2">
           <span className="text-[10px] md:text-xs font-mono font-black uppercase tracking-[0.25em] text-[#411f15]">
             SNAPART • 100% COTTON CANVAS • 380 GSM
           </span>

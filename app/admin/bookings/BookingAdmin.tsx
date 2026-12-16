@@ -181,7 +181,7 @@ export function BookingAdmin() {
                 {booking.checkedInAt && <p role="status">Checked in {studioTime.format(new Date(booking.checkedInAt))} (Vietnam time)</p>}
                 {booking.ticketCode && booking.status === "confirmed" && !booking.checkedInAt && (
                   <>
-                    <details><summary>View group ticket</summary><BookingQr code={booking.ticketCode} /></details>
+                    <details><summary className="cursor-pointer rounded-sm px-1 py-2 focus-visible:outline-2 focus-visible:outline-offset-4">View group ticket</summary><BookingQr code={booking.ticketCode} /></details>
                     <button className={actionClass} disabled={busy} onClick={() => void perform(async () => {
                       try {
                         await snapArtApi(`/admin/tickets/${booking.ticketCode}/check-in`, { method: "POST", body: "{}" });

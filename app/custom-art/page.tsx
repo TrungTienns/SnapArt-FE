@@ -10,7 +10,7 @@ export default function CustomArtPage() {
       <h1>A piece of <span className="font-pencil">your own.</span></h1>
       <p>Tell us who it’s for, where it will live, and the colours you have in mind. Send a photo or a sketch if you have one.</p>
       <a className="about-editorial-text-link" href="mailto:snaparthcm@gmail.com?subject=Custom%20art%20enquiry">Email the studio ↗</a>
-      <p><a className="about-editorial-text-link" href="https://www.instagram.com/snapart.studio/">Message @snapart.studio</a></p>
+      <p><a className="about-editorial-text-link" href="https://www.instagram.com/snapart.studio/" target="_blank" rel="noopener noreferrer">Message @snapart.studio</a></p>
     </MainLayout>
   );
 }
