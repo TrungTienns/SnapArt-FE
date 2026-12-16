@@ -11,8 +11,6 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <>
-
       <MainLayout className="snap-gallery-archive">
         <header className="snap-gallery-archive-heading">
           <Link href="/#gallery" className="snap-gallery-back">← Back to the album</Link>
@@ -39,13 +37,12 @@ export default function GalleryPage() {
                 </div>
                 <figcaption>
                   <p className="font-pencil">{photo.title}</p>
-                  {photo.credit && <a href={photo.credit.url}>{photo.credit.name} / Pexels</a>}
+                  {photo.credit && <a href={photo.credit.url} target="_blank" rel="noopener noreferrer">{photo.credit.name} / Pexels</a>}
                 </figcaption>
               </figure>
             </li>
           ))}
         </ul>
       </MainLayout>
-    </>
   );
 }

@@ -274,7 +274,7 @@ export function BookingRequestForm() {
           </div>
           <figcaption>
             {selected && <span className="font-pencil">{selected.title}</span>}
-            {photo.credit && <a href={photo.credit.url}>{photo.credit.name} / Pexels</a>}
+            {photo.credit && <a href={photo.credit.url} target="_blank" rel="noopener noreferrer">{photo.credit.name} / Pexels</a>}
           </figcaption>
         </figure>
       </div>

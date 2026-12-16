@@ -51,7 +51,8 @@ export function WorkshopDateField({
       </div>
       {error && <p className="workshop-field-error" id="workshop-date-error">{error}</p>}
 
-      <dialog className="workshop-calendar" data-lenis-prevent ref={dialog} aria-labelledby="workshop-calendar-title">
+      <dialog className="workshop-calendar" data-lenis-prevent ref={dialog} aria-labelledby="workshop-calendar-title"
+        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <header>
           <h3 id="workshop-calendar-title">Pick a <em className="font-pencil">date</em></h3>
           <button type="button" className="workshop-calendar-close" aria-label="Close calendar"

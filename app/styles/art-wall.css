@@ -31,6 +31,11 @@
   .studio-study-trigger:is(:hover,:focus-visible) .studio-study-flip-cue { opacity: 1; transform: rotate(-3deg); }
   .studio-study:has(.studio-study-trigger:hover) { transform: translateY(-16px) scale(1.07); z-index: 1; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .studio-study-flip-cue { transition: none; transform: rotate(-3deg); }
+  .studio-study:has(.studio-study-trigger:hover),
+  .studio-study:has(.studio-study-trigger:focus-visible) { transform: none; }
+}
 .studio-study:has(.studio-study-trigger:focus-visible) { transform: translateY(-16px) scale(1.07); z-index: 1; }
 html:has(.studio-postcard-dialog[open]) .studio-study[data-active] { opacity: 0; }
 .studio-study-trigger:focus-visible, .studio-postcard-close:focus-visible { outline: 2px solid var(--color-wordmark-r); outline-offset: 5px; }
