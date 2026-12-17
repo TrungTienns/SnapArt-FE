@@ -119,14 +119,19 @@ export function BookingAdmin() {
         setError("Enter a valid start time.");
         return;
       }
-      await snapArtApi(`/admin/bookings/${booking.code}`, {
+      const updated = await snapArtApi<Partial<Booking>>(`/admin/bookings/${booking.code}`, {
         method: "PATCH",
         body: JSON.stringify({ status, confirmedStartAt: confirmedStartAt?.toISOString() }),
       });
       setPage((current) => ({
         ...current,
         bookings: current.bookings.map((item) => item.id === booking.id
-          ? { ...item, status, confirmedStartAt: confirmedStartAt?.toISOString() ?? item.confirmedStartAt }
+          ? {
+            ...item,
+            status: updated.status ?? status,
+            confirmedStartAt: updated.confirmedStartAt ?? confirmedStartAt?.toISOString() ?? item.confirmedStartAt,
+            ticketCode: updated.ticketCode ?? item.ticketCode,
+          }
           : item),
       }));
     });

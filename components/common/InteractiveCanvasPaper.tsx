@@ -363,7 +363,11 @@ export function InteractiveCanvasPaper({ drawAreaRef }: InteractiveCanvasPaperPr
         type="button"
         className="banner-paint-toggle"
         aria-pressed={drawingEnabled}
-          onClick={() => setDrawingEnabled(enabled => { drawingEnabledRef.current = !enabled; return !enabled; })}
+          onClick={() => {
+            const nextEnabled = !drawingEnabledRef.current;
+            drawingEnabledRef.current = nextEnabled;
+            setDrawingEnabled(nextEnabled);
+          }}
       >
         <span className="banner-paint-label">
           <span>{drawingEnabled ? t.finish : t.start}</span>

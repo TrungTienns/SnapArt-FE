@@ -234,7 +234,7 @@ export function Gallery() {
           onLostPointerCapture={endDrag}
           tabIndex={0}
           role="group"
-          aria-label={`${galleryBook.prev} / ${galleryBook.next}`}
+          aria-label="Gallery album pages. Use the left and right arrow keys to turn pages."
           onKeyDown={event => {
             if (event.key === "ArrowLeft") { event.preventDefault(); turnPage(-1); }
             if (event.key === "ArrowRight") { event.preventDefault(); turnPage(1); }
