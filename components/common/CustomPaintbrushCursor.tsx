@@ -112,7 +112,6 @@ export function CustomPaintbrushCursor() {
       document.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("visibilitychange", handleAvailability);
       finePointer.removeEventListener("change", handleAvailability);
-      finePointer.removeEventListener("change", syncEnabled);
       if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
       isVisibleRef.current = false;
