@@ -188,3 +188,12 @@ html:has(.studio-postcard-dialog[open]) { overflow: hidden; scrollbar-gutter: st
   .art-wall-note { font-size: 20px; bottom: -43px; }
   .art-wall-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
+/* Keep the narrow-phone refinements after the broader 767px rules. */
+@media (max-width: 600px) {
+  .art-wall { padding: 42px 24px 32px; }
+  .art-wall-gallery { margin: 34px auto 54px; gap: var(--space-5); }
+  .studio-study { width: min(88%, 330px); padding: 8px 8px 12px; }
+  .art-wall-note { font-size: 21px; bottom: -42px; }
+  .art-wall-bottom { gap: 15px; }
+  .studio-colophon { margin-top: 65px; font-size: 9px; }
+}
