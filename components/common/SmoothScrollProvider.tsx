@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
-export function SmoothScrollProvider({
+function SmoothScrollController({
   children,
 }: {
   children: React.ReactNode;
@@ -167,4 +168,12 @@ export function SmoothScrollProvider({
   }, [pathname]);
 
   return <>{children}</>;
+}
+
+export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<>{children}</>}>
+      <SmoothScrollController>{children}</SmoothScrollController>
+    </Suspense>
+  );
 }
