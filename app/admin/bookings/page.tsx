@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BookingAdmin } from "./BookingAdmin";
+import { ProductAdmin } from "@/components/admin/ProductAdmin";
 
 export const metadata: Metadata = {
   title: "Workshop bookings | SnapArt Admin",
@@ -12,6 +13,7 @@ export default function AdminBookingsPage() {
       <div className="mx-auto max-w-4xl">
         <h1 className="mb-8 text-4xl font-extrabold tracking-tight">Workshop bookings</h1>
         <BookingAdmin />
+        <ProductAdmin />
       </div>
     </main>
   );

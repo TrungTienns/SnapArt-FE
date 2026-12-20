@@ -1,0 +1,105 @@
+.custom-art-page {
+  min-height: 100svh;
+  overflow: clip;
+  padding: clamp(7rem, 14vw, 11rem) clamp(1.25rem, 5vw, 5rem) 5rem;
+  background: var(--color-surface-canvas);
+}
+
+.custom-art-heading {
+  position: relative;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.5rem) 0 clamp(2rem, 5vw, 4rem);
+}
+
+.custom-art-heading::before {
+  content: "THE SHELF";
+  position: absolute;
+  top: 1rem;
+  right: 0;
+  color: var(--color-wordmark-r);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  transform: rotate(4deg);
+}
+
+.custom-art-heading h1 {
+  max-width: none;
+  margin: .7rem 0 0;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: -0.07em;
+}
+
+.custom-art-shop {
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 25%, transparent);
+}
+
+.custom-art-shop-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.custom-art-shop-heading h2 { max-width: 12ch; margin-top: .5rem; font-size: clamp(2.4rem, 5vw, 5rem); line-height: .9; letter-spacing: -.06em; }
+.custom-art-shop-heading p:last-child { max-width: 20rem; line-height: 1.35; opacity: .75; }
+.custom-art-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.custom-art-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.25rem); }
+.custom-art-card { grid-column: span 4; border: 1px solid color-mix(in srgb, var(--color-text-primary) 22%, transparent); background: color-mix(in srgb, white 55%, transparent); }
+.custom-art-card:first-child { grid-column: span 7; }
+.custom-art-card-image { display: block; position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-surface-ivory); }
+.custom-art-card:first-child .custom-art-card-image { aspect-ratio: 16 / 10; }
+.custom-art-card-image img { transition: transform 700ms cubic-bezier(.22,1,.36,1); }
+.custom-art-card:hover .custom-art-card-image img { transform: scale(1.04) rotate(1deg); }
+.custom-art-card-detail { position: absolute; inset: auto auto 1.25rem 1.25rem; z-index: 1; color: var(--color-wordmark-r); font-family: Georgia, serif; font-size: 1.2rem; font-style: italic; opacity: 0; transform: translateY(.6rem) rotate(-4deg); transition: opacity 300ms ease, transform 300ms ease; }
+.custom-art-card-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, color-mix(in srgb, var(--color-surface-canvas) 82%, transparent)); opacity: 0; transition: opacity 300ms ease; }
+.custom-art-card:hover .custom-art-card-detail, .custom-art-card:focus-within .custom-art-card-detail { opacity: 1; transform: translateY(0) rotate(-4deg); }
+.custom-art-card:hover .custom-art-card-image::after, .custom-art-card:focus-within .custom-art-card-image::after { opacity: 1; }
+.custom-art-card-content { display: grid; gap: .8rem; padding: clamp(1rem, 2vw, 1.5rem); }
+.custom-art-card-title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.custom-art-card-title h3 { font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1; }
+.custom-art-card-price { white-space: nowrap; font-size: .9rem; font-weight: 700; }
+.custom-art-card-description { max-width: 38rem; font-size: .95rem; line-height: 1.45; opacity: .75; }
+.custom-art-card-link { width: fit-content; margin-top: .3rem; color: var(--color-wordmark-r); font-weight: 700; }
+.custom-art-card-link:focus-visible, .custom-art-shop button:focus-visible { outline: 3px solid var(--color-wordmark-r); outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .custom-art-heading::before { top: .5rem; }
+  .custom-art-shop-heading { display: block; }
+  .custom-art-shop-heading p:last-child { margin-top: 1rem; }
+  .custom-art-card, .custom-art-card:first-child { grid-column: 1 / -1; }
+  .custom-art-card:first-child .custom-art-card-image, .custom-art-card-image { aspect-ratio: 4 / 3; }
+}
+
+.custom-art-detail { max-width: 92rem; margin: 0 auto; padding-top: clamp(1rem, 3vw, 2rem); }
+.custom-art-back { display: inline-block; margin-bottom: clamp(2rem, 5vw, 4rem); font-size: .9rem; font-weight: 700; }
+.custom-art-detail-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(18rem, .75fr); gap: clamp(2rem, 7vw, 7rem); align-items: start; }
+.custom-art-detail-main-image { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-surface-ivory); }
+.custom-art-thumbnails { display: flex; gap: .6rem; margin-top: .8rem; overflow-x: auto; }
+.custom-art-thumbnails button { position: relative; flex: 0 0 5rem; height: 5rem; overflow: hidden; border: 1px solid transparent; }
+.custom-art-thumbnails button.is-selected { border-color: var(--color-wordmark-r); }
+.custom-art-detail-copy { position: sticky; top: 7rem; }
+.custom-art-detail-copy h1 { margin: .8rem 0 1rem; font-size: clamp(2.5rem, 5vw, 5.5rem); line-height: .9; letter-spacing: -.06em; }
+.custom-art-detail-price { font-size: 1.1rem; font-weight: 700; }
+.custom-art-detail-description, .custom-art-detail-note { max-width: 28rem; margin-top: 2rem; line-height: 1.45; }
+.custom-art-detail-note { opacity: .7; font-size: .95rem; }
+.custom-art-enquire { display: inline-block; margin-top: 2rem; color: var(--color-wordmark-r); font-family: Georgia, serif; font-size: 1.25rem; font-style: italic; }
+.custom-art-sold { margin-top: 2rem; font-family: Georgia, serif; font-style: italic; color: var(--color-wordmark-r); }
+.custom-art-detail-message { max-width: 92rem; margin: 5rem auto; font-size: 1.2rem; }
+.custom-art-detail-message a { color: var(--color-wordmark-r); text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .custom-art-detail-layout { grid-template-columns: 1fr; }
+  .custom-art-detail-copy { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-art-card-image img, .custom-art-card-detail, .custom-art-card-image::after { transition: none; }
+}
