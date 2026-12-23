@@ -74,6 +74,7 @@ export function BookingAdmin() {
       setCode(selectedCode);
       setPage(result);
       setMode("ready");
+      window.dispatchEvent(new Event("snapart-admin-authenticated"));
     }).catch((cause) => {
       if (!active) return;
       setCode(selectedCode);
@@ -107,6 +108,7 @@ export function BookingAdmin() {
       });
       form.reset();
       await loadBookings(code);
+      window.dispatchEvent(new Event("snapart-admin-authenticated"));
     });
   }
 
@@ -167,6 +169,7 @@ export function BookingAdmin() {
               await snapArtApi("/admin/logout", { method: "POST", body: "{}" });
               setPage({ bookings: [], nextCursor: null });
               setMode("login");
+              window.dispatchEvent(new Event("snapart-admin-logged-out"));
             })}>Sign out</button>
           </div>
           {page.bookings.length === 0 && <p>No booking requests found.</p>}
