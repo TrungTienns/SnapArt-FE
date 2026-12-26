@@ -74,7 +74,11 @@ body {
 
 /* Childlike Organic Pencil Handwriting */
 .font-pencil {
-  font-family: var(--font-child-pencil), cursive, sans-serif;
+  font-family: var(--font-child-pencil), var(--font-child-pencil-vi), cursive, sans-serif;
+}
+
+html[lang="vi"] .font-pencil {
+  font-family: var(--font-child-pencil-vi), var(--font-child-pencil), cursive, sans-serif;
 }
 
 .snapart-wordmark-rotate {

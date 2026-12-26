@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { WorkshopDateField, parseWorkshopDate } from "./WorkshopDateField";
 import { galleryPhotos } from "@/constants/gallery";
 import { snapArtApi, SnapArtApiError } from "@/lib/snapart-api";
+import { useLocale, useMessages } from "@/locales";
 import type { BookingRequestInput } from "@/types/booking";
 
 interface WorkshopOption {
@@ -31,20 +32,18 @@ const artworkIds: Record<string, string> = {
   pottery: "painted-pottery",
 };
 
-const steps = ["Workshop", "Your visit", "Review"];
-
 const emptyDetails = { preferredDate: "", seatCount: "1", contactName: "", contactPhone: "", contactEmail: "", notes: "" };
 
 type FieldErrors = Partial<Record<keyof typeof emptyDetails, string>>;
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 const studioCalendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 
-function formatDate(date: string) {
-  return dateFormatter.format(new Date(`${date}T00:00:00Z`));
-}
-
 export function BookingRequestForm() {
+  const { bookingPage: t } = useMessages();
+  const locale = useLocale();
+  const formatDate = (date: string) =>
+    new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", { dateStyle: "long", timeZone: "UTC" })
+      .format(new Date(`${date}T00:00:00Z`));
   const [catalogue, setCatalogue] = useState<Catalogue>({ status: "loading" });
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
   const [isPreview, setIsPreview] = useState(false);
@@ -182,21 +181,21 @@ export function BookingRequestForm() {
     }
     const today = studioCalendar.format(new Date());
     const dateError = !preferredDate
-      ? "Enter a valid date in DD/MM/YYYY format."
-      : preferredDate < today ? "Choose today or a later date." : undefined;
+      ? t.errors.dateFormat
+      : preferredDate < today ? t.errors.datePast : undefined;
 
     if (step === 1) {
       const errors: FieldErrors = {};
       if (dateError) errors.preferredDate = dateError;
       if (!Number.isInteger(groupSize) || groupSize < 1 || groupSize > maxGroupSize) {
-        errors.seatCount = `Choose between 1 and ${maxGroupSize} guests for this request.`;
+        errors.seatCount = `${t.errors.groupSizePrefix} ${maxGroupSize} ${t.errors.groupSizeSuffix}`;
       }
-      if (!details.contactName.trim()) errors.contactName = "Enter your name.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.contactEmail.trim())) errors.contactEmail = "Enter an email address for your ticket.";
+      if (!details.contactName.trim()) errors.contactName = t.errors.nameRequired;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.contactEmail.trim())) errors.contactEmail = t.errors.emailInvalid;
       const phone = details.contactPhone.trim();
       const phoneDigits = phone.replace(/\D/g, "");
       if (!/^\+?[0-9][0-9 ()-]*$/.test(phone) || phoneDigits.length < 8 || phoneDigits.length > 15) {
-        errors.contactPhone = "Enter a phone number with 8 to 15 digits.";
+        errors.contactPhone = t.errors.phoneInvalid;
       }
       setFieldErrors(errors);
       const firstError = Object.keys(errors)[0];
@@ -210,7 +209,7 @@ export function BookingRequestForm() {
     }
 
     if (!preferredDate || dateError) {
-      setError("Your preferred date is no longer available. Go back to choose another date.");
+      setError(t.errors.dateUnavailable);
       return;
     }
 
@@ -248,7 +247,7 @@ export function BookingRequestForm() {
     } catch (cause) {
       setError(cause instanceof SnapArtApiError
         ? cause.message
-        : "We couldn’t verify your request. Try again with the same details.");
+        : t.errors.submitFailed);
     } finally {
       pending.current = false;
       setIsSubmitting(false);
@@ -266,7 +265,7 @@ export function BookingRequestForm() {
   }
 
   return (
-    <section className="workshop-spread" data-step={receipt ? "complete" : step} aria-label="Workshop booking">
+    <section className="workshop-spread" data-step={receipt ? "complete" : step} aria-label={t.regionLabel}>
       <div className="workshop-art">
         <figure className="workshop-print">
           <div className="workshop-photo" key={photo.id}>
@@ -281,24 +280,24 @@ export function BookingRequestForm() {
 
       <div className="workshop-paper-stage" aria-busy={isTurning}>
         <div className="workshop-paper" data-step={receipt ? "complete" : step} ref={page} inert={isTurning}>
-          {isPreview && <p className="workshop-preview">Preview mode · Nothing is sent to the studio.</p>}
+          {isPreview && <p className="workshop-preview">{t.previewNotice}</p>}
           {receipt ? (
             <div className="workshop-receipt">
               <span className="workshop-receipt-mark" aria-hidden="true">✓</span>
-              <h2 tabIndex={-1} ref={heading}>{receipt.code ? "Request received." : "Preview complete."}</h2>
+              <h2 tabIndex={-1} ref={heading}>{receipt.code ? t.receiptReceived : t.receiptPreviewComplete}</h2>
               {receipt.code ? (
                 <>
-                  <p>Keep this reference. We’ll call to confirm the date and time of your workshop.</p>
-                  <p>Once confirmed, your group’s QR ticket will be sent to {details.contactEmail.trim()}.</p>
-                  <p className="workshop-reference"><span>Booking reference</span><strong>{receipt.code}</strong></p>
+                  <p>{t.receiptConfirmNote}</p>
+                  <p>{t.receiptEmailNote} {details.contactEmail.trim()}.</p>
+                  <p className="workshop-reference"><span>{t.receiptReferenceLabel}</span><strong>{receipt.code}</strong></p>
                 </>
-              ) : <p>You’ve reached the end of the booking preview.</p>}
-              <button className="workshop-primary" type="button" onClick={restart}>Book another workshop <span aria-hidden="true">↗</span></button>
+              ) : <p>{t.receiptPreviewEnd}</p>}
+              <button className="workshop-primary" type="button" onClick={restart}>{t.bookAnother} <span aria-hidden="true">↗</span></button>
             </div>
           ) : (
             <>
-              <ol className="workshop-steps" aria-label="Booking progress">
-                {steps.map((label, index) => (
+              <ol className="workshop-steps" aria-label={t.progressLabel}>
+                {t.steps.map((label, index) => (
                   <li key={label} aria-current={step === index ? "step" : undefined}>
                     {index < step ? (
                       <button type="button" disabled={isSubmitting} onClick={() => goTo(index)}>
@@ -310,25 +309,25 @@ export function BookingRequestForm() {
               </ol>
               <h2 className="workshop-step-heading" ref={heading} tabIndex={-1}>
                 {step === 1
-                  ? <>Plan your <em className="font-pencil">visit</em></>
-                  : step === 0 ? <>Choose your <em className="font-pencil">workshop</em></> : "Review your request"}
+                  ? <>{t.step1Lead} <em className="font-pencil">{t.step1Emphasis}</em></>
+                  : step === 0 ? <>{t.step0Lead} <em className="font-pencil">{t.step0Emphasis}</em></> : t.step2Title}
               </h2>
 
               <form className="workshop-form" method="post" noValidate onSubmit={submitRequest} aria-busy={isSubmitting}>
                 {step === 0 && (
                   <fieldset className="workshop-notebook workshop-choices">
-                    <legend className="sr-only">Choose your workshop</legend>
-                    {catalogue.status === "loading" && <p className="workshop-message" role="status">Loading workshops…</p>}
+                    <legend className="sr-only">{t.step0Lead} {t.step0Emphasis}</legend>
+                    {catalogue.status === "loading" && <p className="workshop-message" role="status">{t.loadingWorkshops}</p>}
                     {catalogue.status === "error" && (
                       <div className="workshop-message">
-                        <p role="alert">We couldn’t load the workshops.</p>
+                        <p role="alert">{t.loadWorkshopsError}</p>
                         <button className="workshop-back" type="button" onClick={() => {
                           setCatalogue({ status: "loading" });
                           setCatalogueAttempt((attempt) => attempt + 1);
-                        }}>Try again</button>
+                        }}>{t.tryAgain}</button>
                       </div>
                     )}
-                    {catalogue.status === "ready" && workshops.length === 0 && <p className="workshop-message">No workshops are taking requests right now.</p>}
+                    {catalogue.status === "ready" && workshops.length === 0 && <p className="workshop-message">{t.noWorkshops}</p>}
                     {workshops.map((option) => {
                       const sample = galleryPhotos.find(({ id }) => id === artworkIds[option.id]);
                       return (
@@ -356,22 +355,22 @@ export function BookingRequestForm() {
                       onChange={(value) => updateDetail("preferredDate", value)}
                     />
                     <div className="workshop-group">
-                      <label htmlFor="workshop-seat-count">Group size (1–{maxGroupSize})</label>
+                      <label htmlFor="workshop-seat-count">{t.groupSizeLabel} (1–{maxGroupSize})</label>
                       <div className="workshop-guest-control">
-                        <button type="button" aria-label="Remove one guest" disabled={groupSize <= 1}
+                        <button type="button" aria-label={t.removeGuestLabel} disabled={groupSize <= 1}
                           onClick={() => updateDetail("seatCount", String(Math.max(1, Math.trunc(groupSize) - 1)))}>−</button>
                         <input id="workshop-seat-count" name="seatCount" type="number" min="1" max={maxGroupSize}
                           step="1" required value={details.seatCount}
                           aria-invalid={Boolean(fieldErrors.seatCount)}
                           aria-describedby={fieldErrors.seatCount ? "workshop-guest-error" : undefined}
                           onChange={(event) => updateDetail("seatCount", event.target.value)} />
-                        <button type="button" aria-label="Add one guest" disabled={groupSize >= maxGroupSize}
+                        <button type="button" aria-label={t.addGuestLabel} disabled={groupSize >= maxGroupSize}
                           onClick={() => updateDetail("seatCount", String(Math.min(maxGroupSize, Math.max(1, Math.trunc(groupSize) + 1))))}>+</button>
                       </div>
                       {fieldErrors.seatCount && <p className="workshop-field-error" id="workshop-guest-error">{fieldErrors.seatCount}</p>}
                     </div>
                     <label>
-                      <span id="workshop-name-label">Name</span>
+                      <span id="workshop-name-label">{t.nameLabel}</span>
                       <input name="contactName" aria-labelledby="workshop-name-label" autoComplete="name" maxLength={100} required
                         aria-invalid={Boolean(fieldErrors.contactName)}
                         aria-describedby={fieldErrors.contactName ? "workshop-name-error" : undefined}
@@ -379,7 +378,7 @@ export function BookingRequestForm() {
                       {fieldErrors.contactName && <span className="workshop-field-error" id="workshop-name-error">{fieldErrors.contactName}</span>}
                     </label>
                     <label>
-                      <span id="workshop-phone-label">Phone number</span>
+                      <span id="workshop-phone-label">{t.phoneLabel}</span>
                       <input name="contactPhone" aria-labelledby="workshop-phone-label" type="tel" autoComplete="tel" maxLength={30}
                         aria-invalid={Boolean(fieldErrors.contactPhone)}
                         aria-describedby={fieldErrors.contactPhone ? "workshop-phone-error" : undefined} required
@@ -387,7 +386,7 @@ export function BookingRequestForm() {
                       {fieldErrors.contactPhone && <span className="workshop-field-error" id="workshop-phone-error">{fieldErrors.contactPhone}</span>}
                     </label>
                     <label>
-                      Email for your ticket
+                      {t.emailLabel}
                       <input name="contactEmail" type="email" autoComplete="email" required maxLength={254}
                         aria-invalid={Boolean(fieldErrors.contactEmail)}
                         aria-describedby={fieldErrors.contactEmail ? "workshop-email-error" : undefined}
@@ -395,8 +394,8 @@ export function BookingRequestForm() {
                       {fieldErrors.contactEmail && <span className="workshop-field-error" id="workshop-email-error">{fieldErrors.contactEmail}</span>}
                     </label>
                     <label className="workshop-notes">
-                      Notes for the studio <span>(optional)</span>
-                      <textarea name="notes" rows={2} maxLength={500} placeholder="E.g. We’re all first-time painters."
+                      {t.notesLabel} <span>{t.notesOptional}</span>
+                      <textarea name="notes" rows={2} maxLength={500} placeholder={t.notesPlaceholder}
                         value={details.notes}
                         onChange={(event) => updateDetail("notes", event.target.value)} />
                     </label>
@@ -406,30 +405,30 @@ export function BookingRequestForm() {
                 {step === 2 && (
                   <>
                     <dl className="workshop-review">
-                      <div><dt>Workshop</dt><dd>{selected?.title}</dd></div>
-                      <div><dt>Preferred date</dt><dd>{preferredDate && formatDate(preferredDate)}</dd></div>
-                      <div><dt>Group size</dt><dd>{details.seatCount}</dd></div>
-                      <div><dt>Name</dt><dd>{details.contactName.trim()}</dd></div>
-                      <div><dt>Ticket email</dt><dd>{details.contactEmail.trim()}</dd></div>
-                      <div><dt>Phone number</dt><dd>{details.contactPhone.trim()}</dd></div>
-                      {details.notes.trim() && <div><dt>Notes</dt><dd>{details.notes.trim()}</dd></div>}
+                      <div><dt>{t.reviewWorkshop}</dt><dd>{selected?.title}</dd></div>
+                      <div><dt>{t.reviewDate}</dt><dd>{preferredDate && formatDate(preferredDate)}</dd></div>
+                      <div><dt>{t.reviewGroupSize}</dt><dd>{details.seatCount}</dd></div>
+                      <div><dt>{t.reviewName}</dt><dd>{details.contactName.trim()}</dd></div>
+                      <div><dt>{t.reviewEmail}</dt><dd>{details.contactEmail.trim()}</dd></div>
+                      <div><dt>{t.reviewPhone}</dt><dd>{details.contactPhone.trim()}</dd></div>
+                      {details.notes.trim() && <div><dt>{t.reviewNotes}</dt><dd>{details.notes.trim()}</dd></div>}
                     </dl>
                     {(!preferredDate || preferredDate < studioCalendar.format(new Date())) && (
-                      <button className="workshop-back" type="button" onClick={() => goTo(1)}>Edit date</button>
+                      <button className="workshop-back" type="button" onClick={() => goTo(1)}>{t.editDate}</button>
                     )}
-                    <p className="workshop-review-note">We’ll call to confirm your workshop time and availability.</p>
+                    <p className="workshop-review-note">{t.reviewNote}</p>
                   </>
                 )}
 
                 {step === 1 && Object.values(fieldErrors).some(Boolean) && (
-                  <p className="workshop-alert" role="alert">Check the marked fields before continuing.</p>
+                  <p className="workshop-alert" role="alert">{t.errors.checkFields}</p>
                 )}
                 {error && <p className="workshop-alert" role="alert">{error}</p>}
                 <div className="workshop-actions">
                   {step > 0 && <button className="workshop-back" type="button" disabled={isSubmitting}
-                    onClick={() => goTo(step - 1)}><span aria-hidden="true">←</span> Back</button>}
+                    onClick={() => goTo(step - 1)}><span aria-hidden="true">←</span> {t.back}</button>}
                   <button className="workshop-primary" type="submit" disabled={!selected || isSubmitting}>
-                    {step === 0 ? "Continue to your visit" : step === 1 ? "Review request" : isSubmitting ? "Sending…" : isPreview ? "Finish preview" : "Send booking request"}
+                    {step === 0 ? t.continueToVisit : step === 1 ? t.reviewRequest : isSubmitting ? t.sending : isPreview ? t.finishPreview : t.sendRequest}
                     <span aria-hidden="true">↗</span>
                   </button>
                 </div>
