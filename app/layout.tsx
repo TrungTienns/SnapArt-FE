@@ -44,6 +44,8 @@ export const metadata: Metadata = {
   },
 };
 
+const localeInitScript = `try{var l=localStorage.getItem("snapart.language");if(!l){var m=/(?:^|;\\s*)snapart\\.language=(vi|en)(?:;|$)/.exec(document.cookie);if(m)l=m[1];}if(l==="vi")document.documentElement.lang="vi";}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: {
@@ -51,6 +53,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`h-full ${shadowsIntoLight.variable} ${patrickHand.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: localeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans antialiased bg-[#fbfbf9] text-[#411f15] selection:bg-[#f2b8cb] selection:text-[#411f15]">
         {/* Custom 3D Paintbrush Cursor */}
         <CustomPaintbrushCursor />
