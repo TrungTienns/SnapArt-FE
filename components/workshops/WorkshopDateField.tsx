@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLocale, useMessages } from "@/locales";
 
-const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-const dayLabel = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" });
 const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const weekdaysVi = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 export function parseWorkshopDate(value: string): string | undefined {
   const trimmed = value.trim();
@@ -23,6 +23,12 @@ export function WorkshopDateField({
   error?: string;
   onChange: (value: string) => void;
 }) {
+  const { bookingPage: t } = useMessages();
+  const locale = useLocale();
+  const intlLocale = locale === "vi" ? "vi-VN" : "en-GB";
+  const monthLabel = new Intl.DateTimeFormat(intlLocale, { month: "long", year: "numeric", timeZone: "UTC" });
+  const dayLabel = new Intl.DateTimeFormat(intlLocale, { dateStyle: "full", timeZone: "UTC" });
+  const dayHeaders = locale === "vi" ? weekdaysVi : weekdays;
   const dialog = useRef<HTMLDialogElement>(null);
   const [month, setMonth] = useState(today.slice(0, 7));
   const selected = parseWorkshopDate(value);
@@ -38,13 +44,13 @@ export function WorkshopDateField({
 
   return (
     <div className="workshop-date">
-      <label htmlFor="workshop-date-input">Preferred date</label>
+      <label htmlFor="workshop-date-input">{t.preferredDateLabel}</label>
       <div className="workshop-date-control">
         <input id="workshop-date-input" name="preferredDate" type="text" placeholder="DD/MM/YYYY"
           maxLength={10} autoComplete="off" required value={value}
           aria-invalid={Boolean(error)} aria-describedby={error ? "workshop-date-error" : undefined}
           onChange={(event) => onChange(event.target.value)} />
-        <button type="button" aria-label="Open calendar" aria-haspopup="dialog" onClick={() => {
+        <button type="button" aria-label={t.openCalendarLabel} aria-haspopup="dialog" onClick={() => {
           setMonth((selected && selected >= today ? selected : today).slice(0, 7));
           dialog.current?.showModal();
         }}><span className="workshop-calendar-icon" aria-hidden="true" /></button>
@@ -54,8 +60,8 @@ export function WorkshopDateField({
       <dialog className="workshop-calendar" data-lenis-prevent ref={dialog} aria-labelledby="workshop-calendar-title"
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <header>
-          <h3 id="workshop-calendar-title">Pick a <em className="font-pencil">date</em></h3>
-          <button type="button" className="workshop-calendar-close" aria-label="Close calendar"
+          <h3 id="workshop-calendar-title">{t.calendarTitleLead} <em className="font-pencil">{t.calendarTitleEmphasis}</em></h3>
+          <button type="button" className="workshop-calendar-close" aria-label={t.closeCalendarLabel}
             onClick={() => dialog.current?.close()}>×</button>
         </header>
         <div className="workshop-calendar-navigation">
@@ -66,7 +72,7 @@ export function WorkshopDateField({
             onClick={() => moveMonth(1)}>›</button>
         </div>
         <div className="workshop-calendar-grid">
-          {weekdays.map((day) => <span key={day} className="workshop-calendar-weekday" aria-hidden="true">{day}</span>)}
+          {dayHeaders.map((day) => <span key={day} className="workshop-calendar-weekday" aria-hidden="true">{day}</span>)}
           {Array.from({ length: days }, (_, day) => {
             const date = `${month}-${String(day + 1).padStart(2, "0")}`;
             return (

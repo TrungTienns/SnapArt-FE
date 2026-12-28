@@ -10,6 +10,10 @@ export function getSavedLanguage(): Locale {
     const stored = localStorage.getItem("snapart.language");
     if (stored === "vi" || stored === "en") return stored;
   } catch { /* Use the in-memory fallback. */ }
+  try {
+    const match = /(?:^|;\s*)snapart\.language=(vi|en)(?:;|$)/.exec(document.cookie);
+    if (match) return match[1] as Locale;
+  } catch { /* Use the in-memory fallback. */ }
   return "en";
 }
 
