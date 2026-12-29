@@ -49,7 +49,7 @@ export function CustomArtShop() {
           {products.map((product) => (
             <li key={product.id} className="custom-art-card">
               <Link className="custom-art-card-image" href={`/custom-art/${product.id}`} aria-label={`${t.viewDetailLabel}: ${product.title}`}>
-                <Image src={product.imageUrl} alt={product.title} fill sizes="(max-width: 760px) 100vw, 60vw" unoptimized />
+                <Image src={product.imageUrl} alt={product.title} fill sizes="(max-width: 760px) 100vw, 60vw" />
                 <span className="custom-art-card-detail">{t.viewDetailCta}</span>
               </Link>
               <div className="custom-art-card-content">
