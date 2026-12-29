@@ -23,8 +23,8 @@ export function ProductDetail({ id }: { id: string }) {
       <Link className="custom-art-back" href="/custom-art">{t.detailBack}</Link>
       <div className="custom-art-detail-layout">
         <div className="custom-art-detail-gallery">
-          <div className="custom-art-detail-main-image"><Image src={images[selected]} alt={product.title} fill sizes="(max-width: 800px) 100vw, 58vw" priority unoptimized /></div>
-          {images.length > 1 && <div className="custom-art-thumbnails" role="list" aria-label={t.detailImagesLabel}>{images.map((image, index) => <button key={image} type="button" className={index === selected ? "is-selected" : ""} onClick={() => setSelected(index)} aria-label={`${t.detailViewImage} ${index + 1}`}><Image src={image} alt="" fill sizes="96px" unoptimized /></button>)}</div>}
+          <div className="custom-art-detail-main-image"><Image src={images[selected]} alt={product.title} fill sizes="(max-width: 800px) 100vw, 58vw" priority /></div>
+          {images.length > 1 && <div className="custom-art-thumbnails" role="list" aria-label={t.detailImagesLabel}>{images.map((image, index) => <button key={image} type="button" className={index === selected ? "is-selected" : ""} onClick={() => setSelected(index)} aria-label={`${t.detailViewImage} ${index + 1}`}><Image src={image} alt="" fill sizes="96px" /></button>)}</div>}
         </div>
         <div className="custom-art-detail-copy"><p className="custom-art-kicker">{t.detailKicker}</p><h1>{product.title}</h1><p className="custom-art-detail-price">{currency.format(product.price)}</p>{product.description && <p className="custom-art-detail-description">{product.description}</p>}<p className="custom-art-detail-note">{t.detailNote}</p>{product.status === "available" ? <a className="custom-art-enquire" href={`mailto:snaparthcm@gmail.com?subject=Purchase%20${encodeURIComponent(product.title)}`}>{t.enquireCta}</a> : <p className="custom-art-sold">{t.detailSold}</p>}</div>
       </div>
