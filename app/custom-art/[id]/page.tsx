@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { ProductDetail } from "@/components/custom-art/ProductDetail";
-
-interface ProductSummary {
-  id: string;
-  title: string;
-  description?: string;
-  imageUrl?: string;
-  imageUrls?: string[];
-}
+import { ProductDetail, type Product } from "@/components/custom-art/ProductDetail";
 
 const fallbackMetadata: Metadata = {
   title: "Original painting | SnapArt",
   description: "Explore an original one-of-one painting from the SnapArt studio.",
 };
 
-async function fetchProductMetadata(id: string): Promise<ProductSummary | null> {
+const fetchProduct = cache(async (id: string): Promise<Product | null> => {
   try {
     const apiOrigin = new URL(process.env.SNAPART_API_ORIGIN ?? "http://127.0.0.1:4000").origin;
     const response = await fetch(`${apiOrigin}/api/v1/products/${encodeURIComponent(id)}`, {
@@ -24,16 +17,16 @@ async function fetchProductMetadata(id: string): Promise<ProductSummary | null> 
       signal: AbortSignal.timeout(5_000),
     });
     if (!response.ok) return null;
-    const data = (await response.json()) as { product?: ProductSummary };
+    const data = (await response.json()) as { product?: Product };
     return data?.product ?? null;
   } catch {
     return null;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const product = await fetchProductMetadata(id);
+  const product = await fetchProduct(id);
   if (!product) return fallbackMetadata;
 
   const title = `${product.title} | SnapArt`;
@@ -64,5 +57,6 @@ export const instant = false;
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <MainLayout className="custom-art-page"><ProductDetail id={id} /></MainLayout>;
+  const product = await fetchProduct(id);
+  return <MainLayout className="custom-art-page"><ProductDetail id={id} initialProduct={product} /></MainLayout>;
 }

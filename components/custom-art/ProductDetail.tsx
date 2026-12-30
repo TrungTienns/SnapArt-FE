@@ -6,15 +6,20 @@ import { useEffect, useState } from "react";
 import { snapArtApi } from "@/lib/snapart-api";
 import { useMessages } from "@/locales";
 
-type Product = { id: string; title: string; description: string; price: number; imageUrl: string; imageUrls?: string[]; status: "available" | "sold" };
+export type Product = { id: string; title: string; description: string; price: number; imageUrl: string; imageUrls?: string[]; status: "available" | "sold" };
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 
-export function ProductDetail({ id }: { id: string }) {
+export function ProductDetail({ id, initialProduct }: { id: string; initialProduct?: Product | null }) {
   const { customArtPage: t } = useMessages();
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState<Product | null>(initialProduct ?? null);
   const [selected, setSelected] = useState(0);
   const [error, setError] = useState(false);
-  useEffect(() => { snapArtApi<{ product: Product }>(`/products/${id}`).then(({ product: value }) => setProduct(value)).catch(() => setError(true)); }, [id]);
+  useEffect(() => {
+    if (initialProduct) return;
+    snapArtApi<{ product: Product }>(`/products/${id}`)
+      .then(({ product: value }) => setProduct(value))
+      .catch(() => setError(true));
+  }, [id, initialProduct]);
   if (error) return <p className="custom-art-detail-message" role="alert">{t.detailNotFound} <Link href="/custom-art">{t.detailReturn}</Link></p>;
   if (!product) return <p className="custom-art-detail-message" role="status">{t.detailLoading}</p>;
   const images = product.imageUrls?.length ? product.imageUrls : [product.imageUrl];
